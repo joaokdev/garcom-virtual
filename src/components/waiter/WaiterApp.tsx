@@ -20,6 +20,7 @@ import { LogoMark } from "@/components/brand/LogoMark";
 import { RESTAURANT_ICONS, type RestaurantIconKey } from "@/components/brand/restaurant-icons";
 import { Signature } from "@/components/brand/Signature";
 import { ElapsedTimer } from "@/components/ui/ElapsedTimer";
+import { FishEyeDock } from "@/components/ui/FishEyeDock";
 import { formatCurrencyCents } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { KitchenOrder } from "@/lib/db/repositories/orders";
@@ -204,7 +205,7 @@ export function WaiterApp({
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-well)] text-[var(--color-well-ink)]">
       {/* Header */}
-      <header className="material-well-thin safe-top sticky top-0 z-20 flex items-center justify-between px-5 py-3.5">
+      <header className="liquid-glass-well safe-top sticky top-0 z-20 flex items-center justify-between px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-well-surface)]">
             {RestaurantIcon ? (
@@ -466,7 +467,7 @@ export function WaiterApp({
       </div>
 
       {/* Tab bar inferior */}
-      <nav className="material-well-regular safe-bottom fixed inset-x-0 bottom-0 z-20">
+      <FishEyeDock aria-label="Navegação do garçom" className="liquid-glass-well safe-bottom fixed inset-x-0 bottom-0 z-20 rounded-t-[var(--radius-xl)]">
         <div className="flex">
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -474,9 +475,12 @@ export function WaiterApp({
             return (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => setTab(t.id)}
+                aria-pressed={isActive}
+                data-fisheye-item=""
                 className={cn(
-                  "relative flex flex-1 flex-col items-center gap-1 py-3 transition-colors",
+                  "fisheye-item relative flex flex-1 flex-col items-center gap-1 py-3 transition-colors",
                   isActive ? "text-[var(--color-well-ink)]" : "text-[var(--color-well-ink-faint)]"
                 )}
               >
@@ -499,7 +503,7 @@ export function WaiterApp({
             );
           })}
         </div>
-      </nav>
+      </FishEyeDock>
     </div>
   );
 }

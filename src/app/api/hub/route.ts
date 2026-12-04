@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { createRestaurant } from "@/lib/db/repositories/admin";
 import { handleApiError, getClientIp } from "@/lib/api-handler";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { operationalPinSchema } from "@/lib/validation";
 
 const createRestaurantSchema = z.object({
-  masterPin: z.string().min(1),
+  masterPin: z.string().min(16).max(256),
   name: z.string().min(2).max(80),
   slug: z
     .string()
@@ -17,9 +19,9 @@ const createRestaurantSchema = z.object({
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#1A4D3A"),
   logoIcon: z.enum(["flame", "leaf", "coffee", "fish", "wheat"]).nullable().default(null),
   serviceFeePct: z.number().min(0).max(30).default(10),
-  kitchenPin: z.string().min(4).max(20).default("1234"),
-  financialPin: z.string().min(4).max(20).default("1234"),
-  adminPin: z.string().min(4).max(20).default("1234"),
+  kitchenPin: operationalPinSchema,
+  financialPin: operationalPinSchema,
+  adminPin: operationalPinSchema,
 });
 
 export async function POST(request: Request) {
@@ -33,13 +35,15 @@ export async function POST(request: Request) {
     // Fail closed: se a env var não estiver configurada, nunca cai num PIN
     // padrão conhecido publicamente no código-fonte — recusa a requisição.
     const masterPin = process.env.HUB_MASTER_PIN;
-    if (!masterPin) {
+    if (!masterPin || masterPin.length < 16) {
       return NextResponse.json(
-        { error: "HUB_MASTER_PIN não configurado no servidor." },
+        { error: "HUB_MASTER_PIN ausente ou inválido no servidor (mínimo 16 caracteres)." },
         { status: 503 }
       );
     }
-    if (body.masterPin !== masterPin) {
+    const submitted = Buffer.from(body.masterPin, "utf8");
+    const expected = Buffer.from(masterPin, "utf8");
+    if (submitted.length !== expected.length || !timingSafeEqual(submitted, expected)) {
       return NextResponse.json({ error: "PIN master incorreto." }, { status: 401 });
     }
 

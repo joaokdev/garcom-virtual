@@ -229,7 +229,7 @@ export function CustomerApp({
 
         {!searchQuery && <RecommendedSection items={recommendations} onSelect={setSelectedItem} />}
 
-        <div className="material-thin sticky top-[72px] z-20">
+        <div className="liquid-glass sticky top-[72px] z-20">
           <CategoryNav
             categories={filteredMenu}
             activeId={activeCategoryId}

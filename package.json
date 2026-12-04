@@ -9,6 +9,8 @@
     "start": "next start",
     "start:prod": "node scripts/ensure-db.mjs && next start",
     "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "db:setup": "node scripts/ensure-db.mjs",
     "db:seed": "node scripts/seed.mjs",
     "db:reset": "node scripts/reset-db.mjs && npm run db:seed"
@@ -20,12 +22,12 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
-    "next": "16.2.9",
+    "next": "^16.5.0",
     "pg": "^8.13.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "recharts": "^2.15.4",
-    "zod": "^3.24.1",
+    "zod": "^4.6.7",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -35,9 +37,10 @@
     "@types/react": "^19.0.4",
     "@types/react-dom": "^19.0.2",
     "eslint": "^9.18.0",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4.3.1",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.5.0"

@@ -41,12 +41,16 @@ console.log("[comanda/seed] DATABASE_URL :", connectionString.replace(/:[^:@]+@/
 console.log("[comanda/seed] ────────────────────────────────────────────");
 
 // Este script insere usuários de demonstração com SENHAS FIXAS E CONHECIDAS
-// (ex.: admin/comanda2025 — ver credenciais impressas no final). Rodar isso
+// (ex.: admin/comanda2025). Rodar isso
 // contra um banco de produção deixaria essas contas ativas e utilizáveis
 // por qualquer pessoa que tenha lido este arquivo (ele é público no repo).
-// Por segurança, recusamos rodar contra qualquer banco que não pareça ser
-// local, a menos que --force seja passado explicitamente.
+// Por segurança, recusamos rodar em produção. Bancos remotos de desenvolvimento
+// só podem ser usados com --force.
 const forced = process.argv.includes("--force");
+if (process.env.NODE_ENV === "production") {
+  console.error("[ensure-seed] ⛔ RECUSADO: o seed de demonstração não pode ser executado em produção.");
+  process.exit(1);
+}
 if (!isLocal && !forced) {
   console.error("");
   console.error("[ensure-seed] ⛔ RECUSADO: DATABASE_URL não parece ser um banco local.");
@@ -987,16 +991,7 @@ console.log("✅ Seed concluído:");
 console.log(`   • Sabor & Brasa (sabor-brasa) — ${8} mesas`);
 console.log(`   • Verde Vida (verde-vida) — ${6} mesas`);
 console.log("");
-console.log("   Credenciais de acesso:");
-console.log("   ┌─────────────────────┬─────────────────┬──────────────┐");
-console.log("   │ Usuário             │ Senha           │ Papel        │");
-console.log("   ├─────────────────────┼─────────────────┼──────────────┤");
-console.log("   │ admin               │ comanda2025     │ Superadmin   │");
-console.log("   │ gerente.brasa       │ brasa123        │ Manager      │");
-console.log("   │ gerente.verde       │ verde123        │ Manager      │");
-console.log("   │ garcom.ana          │ senha123        │ Garçom       │");
-console.log("   │ garcom.carlos       │ senha123        │ Garçom       │");
-console.log("   └─────────────────────┴─────────────────┴──────────────┘");
+console.log("   Usuários de demonstração criados. As senhas de seed são apenas para desenvolvimento local.");
 console.log(`\nBanco de dados: ${connectionString.replace(/:[^:@]+@/, ":***@")}`);
 
 await client.end();

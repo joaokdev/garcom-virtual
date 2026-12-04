@@ -1,9 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 export function LogoutButton() {
+  const router = useRouter();
+
   async function handleLogout() {
     await fetch("/api/auth/login", { method: "DELETE" });
-    window.location.href = "/login";
+    router.replace("/login");
   }
 
   return (

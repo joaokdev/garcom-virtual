@@ -73,7 +73,7 @@ export function Sheet({ isOpen, onClose, title, children, footer, size = "auto",
               // Sheet é camada 3 (funcional/flutuante): usa material, não superfície
               // sólida. O footer e o header NÃO recebem material próprio — dois
               // vidros empilhados colapsam a legibilidade (ver AUDIT.md).
-              "material-thick relative z-10 flex w-full flex-col",
+              "liquid-glass relative z-10 flex w-full flex-col",
               "rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] sm:max-w-lg sm:mb-4",
               size === "tall" ? "max-h-[88vh]" : "max-h-[85vh]"
             )}

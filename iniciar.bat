@@ -32,6 +32,7 @@ echo [1/4] Verificando dependencias...
 if not exist "node_modules\" (
     echo       Instalando... ^(pode demorar na primeira vez^)
     call npm install
+    if errorlevel 1 goto :error_dependencies
 )
 
 echo [2/4] Verificando configuracao...
@@ -109,7 +110,9 @@ if not "%COMPOSE_CMD%"=="" (
 
 echo [4/4] Aplicando schema e dados de demonstracao...
 call npm run db:setup
+if errorlevel 1 goto :error_database
 call npm run db:seed
+if errorlevel 1 goto :error_database
 
 echo [OK] Iniciando servidor...
 echo.
@@ -124,3 +127,17 @@ echo.
 
 call npm run dev
 pause
+goto :eof
+
+:error_dependencies
+echo.
+echo [ERRO] Nao foi possivel instalar as dependencias. Veja a mensagem acima.
+pause
+exit /b 1
+
+:error_database
+echo.
+echo [ERRO] Falha ao preparar o banco ou carregar dados locais.
+echo Verifique DATABASE_URL no arquivo .env e o estado do PostgreSQL.
+pause
+exit /b 1

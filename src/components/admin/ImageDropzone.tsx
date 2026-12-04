@@ -44,7 +44,7 @@ export function ImageDropzone({
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-ink/70 text-paper backdrop-blur-sm transition active:scale-90"
+          className="liquid-glass-well absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full text-paper transition active:scale-90"
           aria-label="Remover imagem"
         >
           <X className="h-4 w-4" />

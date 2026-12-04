@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const operationalPinSchema = z
+  .string()
+  .regex(/^\d{6}$/, "O PIN operacional deve conter exatamente 6 dígitos.");
+
 export const createOrderSchema = z.object({
   restaurantId: z.string().min(1),
   tableId: z.string().min(1),

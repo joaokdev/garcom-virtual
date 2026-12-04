@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { cloneElement, isValidElement, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check, ChevronRight } from "lucide-react";
@@ -45,9 +45,9 @@ export default function HubPage() {
   const [accentColor, setAccentColor] = useState("#1A4D3A");
   const [logoIcon, setLogoIcon] = useState<IconKey | null>(null);
   const [serviceFeePct, setServiceFeePct] = useState("10");
-  const [kitchenPin, setKitchenPin] = useState("1234");
-  const [financialPin, setFinancialPin] = useState("1234");
-  const [adminPin, setAdminPin] = useState("1234");
+  const [kitchenPin, setKitchenPin] = useState("");
+  const [financialPin, setFinancialPin] = useState("");
+  const [adminPin, setAdminPin] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,16 +156,19 @@ export default function HubPage() {
         <div className="space-y-5">
           {/* Master PIN */}
           <Section title="Acesso">
-            <Field label="Master PIN da plataforma">
+            <Field label="Senha mestra da plataforma">
               <input
                 type="password"
                 value={masterPin}
                 onChange={(e) => setMasterPin(e.target.value)}
-                placeholder="PIN de acesso ao hub"
+                minLength={16}
+                maxLength={256}
+                autoComplete="current-password"
+                placeholder="Mínimo de 16 caracteres"
                 className={input()}
               />
               {process.env.NODE_ENV !== "production" && (
-                <p className="text-xs text-ink-faint">Padrão de desenvolvimento: <code>comanda2025</code> (defina HUB_MASTER_PIN em produção)</p>
+              <p className="text-xs text-ink-faint">Configure HUB_MASTER_PIN no servidor. Use pelo menos 16 caracteres.</p>
               )}
             </Field>
           </Section>
@@ -194,14 +197,14 @@ export default function HubPage() {
             <div className="grid grid-cols-2 gap-3">
               <Field label="Cor principal">
                 <div className="flex items-center gap-2">
-                  <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="h-10 w-10 cursor-pointer rounded-[var(--radius-md)] border border-line bg-paper p-0.5" />
-                  <input value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className={cn(input(), "font-mono text-sm flex-1")} />
+                  <input type="color" aria-label="Seletor da cor principal" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="h-10 w-10 cursor-pointer rounded-[var(--radius-md)] border border-line bg-paper p-0.5" />
+                  <input aria-label="Valor hexadecimal da cor principal" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className={cn(input(), "font-mono text-sm flex-1")} />
                 </div>
               </Field>
               <Field label="Cor de destaque">
                 <div className="flex items-center gap-2">
-                  <input type="color" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} className="h-10 w-10 cursor-pointer rounded-[var(--radius-md)] border border-line bg-paper p-0.5" />
-                  <input value={accentColor} onChange={(e) => setAccentColor(e.target.value)} className={cn(input(), "font-mono text-sm flex-1")} />
+                  <input type="color" aria-label="Seletor da cor de destaque" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} className="h-10 w-10 cursor-pointer rounded-[var(--radius-md)] border border-line bg-paper p-0.5" />
+                  <input aria-label="Valor hexadecimal da cor de destaque" value={accentColor} onChange={(e) => setAccentColor(e.target.value)} className={cn(input(), "font-mono text-sm flex-1")} />
                 </div>
               </Field>
             </div>
@@ -215,6 +218,7 @@ export default function HubPage() {
                     <button
                       key={key}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setLogoIcon(isSelected ? null : key)}
                       style={isSelected ? { background: primaryColor, color: "#fff" } : {}}
                       className={cn(
@@ -229,6 +233,7 @@ export default function HubPage() {
                 })}
                 <button
                   type="button"
+                  aria-pressed={logoIcon === null}
                   onClick={() => setLogoIcon(null)}
                   className={cn(
                     "flex flex-col items-center gap-1.5 rounded-[var(--radius-lg)] border px-4 py-3 transition active:scale-95",
@@ -253,23 +258,24 @@ export default function HubPage() {
           <Section title="PINs de Acesso">
             <div className="grid grid-cols-3 gap-3">
               <Field label="Cozinha / Garçom">
-                <input type="password" value={kitchenPin} onChange={(e) => setKitchenPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={kitchenPin} onChange={(e) => setKitchenPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
               <Field label="Financeiro">
-                <input type="password" value={financialPin} onChange={(e) => setFinancialPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={financialPin} onChange={(e) => setFinancialPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
               <Field label="Gestão">
-                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
             </div>
           </Section>
+          <p className="-mt-3 text-xs text-ink-faint">Defina exatamente 6 dígitos para cada PIN. Os PINs não são preenchidos automaticamente.</p>
 
           <Button
             variant="primary"
             size="lg"
             fullWidth
             loading={saving}
-            disabled={!name.trim() || !slug.trim() || !masterPin.trim()}
+            disabled={!name.trim() || !slug.trim() || masterPin.length < 16 || kitchenPin.length !== 6 || financialPin.length !== 6 || adminPin.length !== 6}
             onClick={handleSubmit}
           >
             Criar restaurante
@@ -294,10 +300,16 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  const isInput = isValidElement(children) && children.type === "input";
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-semibold text-ink">{label}</label>
-      {children}
+      {isInput
+        ? <label htmlFor={id} className="text-sm font-semibold text-ink">{label}</label>
+        : <span id={id} className="text-sm font-semibold text-ink">{label}</span>}
+      {isInput
+        ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
+        : <div role="group" aria-labelledby={id}>{children}</div>}
     </div>
   );
 }

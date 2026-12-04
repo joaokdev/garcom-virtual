@@ -93,7 +93,9 @@ export function PinLogin({
       style={{ "--brand": label.color } as React.CSSProperties}
     >
       <button
+        type="button"
         onClick={() => setSettingsOpen(true)}
+        aria-label="Abrir configurações"
         className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-well-surface)] text-[var(--color-well-ink-faint)] active:scale-90"
         title="Configurações"
       >
@@ -117,10 +119,11 @@ export function PinLogin({
         </div>
 
         {/* Indicadores de PIN */}
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-3" role="group" aria-label="Dígitos do PIN">
           {Array.from({ length: MAX }).map((_, i) => (
             <div
               key={i}
+              aria-hidden="true"
               className={cn(
                 "h-3.5 w-3.5 rounded-full border-2 transition-all duration-150",
                 i < pin.length
@@ -133,11 +136,12 @@ export function PinLogin({
 
         {/* Erro */}
         {error && (
-          <p className="text-center text-sm font-semibold text-red-400 animate-pulse">{error}</p>
+          <p role="alert" className="text-center text-sm font-semibold text-red-400 animate-pulse">{error}</p>
         )}
+        <span className="sr-only" aria-live="polite">{pin.length} de {MAX} dígitos digitados.</span>
 
         {/* Teclado numérico */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3" role="group" aria-label="Teclado numérico">
           {KEYS.map((key, i) => {
             if (key === "") return <div key={i} />;
             if (key === "⌫") {
@@ -146,6 +150,8 @@ export function PinLogin({
                   key={i}
                   type="button"
                   onClick={del}
+                  aria-label="Apagar último dígito"
+                  disabled={pin.length === 0 || loading}
                   className="flex h-16 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-well-surface)] text-[var(--color-well-ink-soft)] transition active:scale-90 active:bg-[var(--color-well-surface-hover)]"
                 >
                   <Delete className="h-5 w-5" />
@@ -157,6 +163,8 @@ export function PinLogin({
                 key={i}
                 type="button"
                 onClick={() => press(key)}
+                aria-label={`Dígito ${key}`}
+                disabled={pin.length >= MAX || loading}
                 className="flex h-16 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-well-surface)] font-display text-xl font-semibold text-[var(--color-well-ink)] transition active:scale-90 active:bg-[var(--color-well-surface-hover)]"
               >
                 {key}

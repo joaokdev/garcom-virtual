@@ -47,6 +47,22 @@ No final, a IA pode até escrever o código.
 
 Mas ainda é você que precisa saber se aquilo faz sentido
 
+## Execução local
+
+Requisitos: Node.js 22 ou superior, Docker com Docker Compose e Git.
+
+1. Instale as dependências: `npm ci`.
+2. Copie `.env.example` para `.env` e confirme a URL PostgreSQL local. No PowerShell: `Copy-Item .env.example .env`.
+3. Inicie o banco: `docker compose up -d db`.
+4. Aplique o schema e os dados de demonstração: `npm run db:setup` e `npm run db:seed`.
+5. Inicie a aplicação: `npm run dev` e acesse `http://localhost:3000`.
+
+No macOS/Linux, use `cp .env.example .env`. Os scripts `iniciar.bat` e `iniciar.sh` executam esses passos automaticamente. O seed contém contas de demonstração com credenciais conhecidas, bloqueia execução em produção e exige `--force` para outros bancos remotos; use-o apenas para desenvolvimento e nunca exponha essas contas. O `/hub` exige `HUB_MASTER_PIN` com pelo menos 16 caracteres; gere um segredo com o comando comentado em `.env.example` e configure-o como variável de ambiente.
+
+## Verificações
+
+Rode `npm test`, `npm run lint`, `npx tsc --noEmit` e `npm run build` antes de integrar mudanças. O GitHub Actions executa essas verificações em pushes para `main` e branches `melhoria/*`, além de pull requests.
+
 
 O Comanda é um sistema desenvolvido para ser utilizado diretamente nos tablets disponibilizados nas mesas do restaurante.
 
@@ -212,15 +228,7 @@ Exemplo:
     ├── garçom
     └── financeiro
 
-Usuário	Senha	Papel	Restaurante
-admin	comanda2025	superadmin	(plataforma toda)
-gerente.brasa	brasa123	manager	Sabor & Brasa
-gerente.verde	verde123	manager	Verde Vida
-garcom.ana	senha123	waiter	Sabor & Brasa
-garcom.carlos	senha123	waiter	Sabor & Brasa
-garcom.julia	senha123	waiter	Verde Vida
-
-E os PINs operacionais (cozinha/financeiro/admin, tela de PIN) são 1234 por padrão pra todo restaurante criado, também vindo do seed.
+O comando `npm run db:seed` cria contas e PINs de demonstração com credenciais fixas, exclusivamente para desenvolvimento local. O script recusa bancos remotos por padrão. Nunca use essas credenciais em um ambiente acessível pela internet; após carregar um seed em ambiente descartável, altere as credenciais antes de expô-lo.
 
 Licença
 

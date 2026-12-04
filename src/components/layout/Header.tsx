@@ -35,7 +35,7 @@ export function Header({
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="material-thin safe-top sticky top-0 z-30"
+      className="liquid-glass safe-top sticky top-0 z-30"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">

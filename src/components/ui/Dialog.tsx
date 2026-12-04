@@ -33,7 +33,7 @@ export function Dialog({ isOpen, onClose, children }: DialogProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 4 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="material-thick relative z-10 w-full max-w-sm rounded-[var(--radius-xl)] p-6"
+            className="liquid-glass relative z-10 w-full max-w-sm rounded-[var(--radius-xl)] p-6"
           >
             {children}
           </motion.div>
