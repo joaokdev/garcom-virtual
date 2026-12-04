@@ -68,6 +68,13 @@ async function main() {
     console.log(`[ensure-db] ${rowCount} sessão(ões) expirada(s) removida(s).`);
   }
 
+  const { rowCount: rateLimitsRemoved } = await client.query(
+    "DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'"
+  );
+  if (rateLimitsRemoved > 0) {
+    console.log(`[ensure-db] ${rateLimitsRemoved} limite(s) de taxa antigo(s) removido(s).`);
+  }
+
   const { rows } = await client.query("SELECT COUNT(*)::int AS n FROM restaurants");
   console.log(`[ensure-db] Restaurantes no banco: ${rows[0].n}`);
   if (rows[0].n === 0) {

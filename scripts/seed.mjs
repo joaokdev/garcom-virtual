@@ -987,16 +987,7 @@ console.log("✅ Seed concluído:");
 console.log(`   • Sabor & Brasa (sabor-brasa) — ${8} mesas`);
 console.log(`   • Verde Vida (verde-vida) — ${6} mesas`);
 console.log("");
-console.log("   Credenciais de acesso:");
-console.log("   ┌─────────────────────┬─────────────────┬──────────────┐");
-console.log("   │ Usuário             │ Senha           │ Papel        │");
-console.log("   ├─────────────────────┼─────────────────┼──────────────┤");
-console.log("   │ admin               │ comanda2025     │ Superadmin   │");
-console.log("   │ gerente.brasa       │ brasa123        │ Manager      │");
-console.log("   │ gerente.verde       │ verde123        │ Manager      │");
-console.log("   │ garcom.ana          │ senha123        │ Garçom       │");
-console.log("   │ garcom.carlos       │ senha123        │ Garçom       │");
-console.log("   └─────────────────────┴─────────────────┴──────────────┘");
+console.log("   Usuários de demonstração criados. As senhas de seed são apenas para desenvolvimento local.");
 console.log(`\nBanco de dados: ${connectionString.replace(/:[^:@]+@/, ":***@")}`);
 
 await client.end();

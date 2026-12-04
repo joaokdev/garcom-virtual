@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { cloneElement, isValidElement, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check, ChevronRight } from "lucide-react";
@@ -45,9 +45,9 @@ export default function HubPage() {
   const [accentColor, setAccentColor] = useState("#1A4D3A");
   const [logoIcon, setLogoIcon] = useState<IconKey | null>(null);
   const [serviceFeePct, setServiceFeePct] = useState("10");
-  const [kitchenPin, setKitchenPin] = useState("1234");
-  const [financialPin, setFinancialPin] = useState("1234");
-  const [adminPin, setAdminPin] = useState("1234");
+  const [kitchenPin, setKitchenPin] = useState("");
+  const [financialPin, setFinancialPin] = useState("");
+  const [adminPin, setAdminPin] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export default function HubPage() {
                 className={input()}
               />
               {process.env.NODE_ENV !== "production" && (
-                <p className="text-xs text-ink-faint">Padrão de desenvolvimento: <code>comanda2025</code> (defina HUB_MASTER_PIN em produção)</p>
+                <p className="text-xs text-ink-faint">Configure HUB_MASTER_PIN no ambiente do servidor.</p>
               )}
             </Field>
           </Section>
@@ -253,23 +253,24 @@ export default function HubPage() {
           <Section title="PINs de Acesso">
             <div className="grid grid-cols-3 gap-3">
               <Field label="Cozinha / Garçom">
-                <input type="password" value={kitchenPin} onChange={(e) => setKitchenPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={kitchenPin} onChange={(e) => setKitchenPin(e.target.value)} minLength={6} maxLength={20} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
               <Field label="Financeiro">
-                <input type="password" value={financialPin} onChange={(e) => setFinancialPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={financialPin} onChange={(e) => setFinancialPin(e.target.value)} minLength={6} maxLength={20} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
               <Field label="Gestão">
-                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} maxLength={20} className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
+                <input type="password" value={adminPin} onChange={(e) => setAdminPin(e.target.value)} minLength={6} maxLength={20} autoComplete="new-password" className={cn(input(), "font-mono text-center text-lg tracking-widest")} />
               </Field>
             </div>
           </Section>
+          <p className="-mt-3 text-xs text-ink-faint">Use pelo menos 6 dígitos em cada PIN. Os PINs não são preenchidos automaticamente.</p>
 
           <Button
             variant="primary"
             size="lg"
             fullWidth
             loading={saving}
-            disabled={!name.trim() || !slug.trim() || !masterPin.trim()}
+            disabled={!name.trim() || !slug.trim() || !masterPin.trim() || kitchenPin.length < 6 || financialPin.length < 6 || adminPin.length < 6}
             onClick={handleSubmit}
           >
             Criar restaurante
@@ -294,10 +295,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-semibold text-ink">{label}</label>
-      {children}
+      <label htmlFor={id} className="text-sm font-semibold text-ink">{label}</label>
+      {isValidElement(children) ? cloneElement(children as React.ReactElement<{ id?: string }>, { id }) : children}
     </div>
   );
 }

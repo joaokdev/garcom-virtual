@@ -17,9 +17,9 @@ const createRestaurantSchema = z.object({
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#1A4D3A"),
   logoIcon: z.enum(["flame", "leaf", "coffee", "fish", "wheat"]).nullable().default(null),
   serviceFeePct: z.number().min(0).max(30).default(10),
-  kitchenPin: z.string().min(4).max(20).default("1234"),
-  financialPin: z.string().min(4).max(20).default("1234"),
-  adminPin: z.string().min(4).max(20).default("1234"),
+  kitchenPin: z.string().min(6).max(20),
+  financialPin: z.string().min(6).max(20),
+  adminPin: z.string().min(6).max(20),
 });
 
 export async function POST(request: Request) {

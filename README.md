@@ -212,15 +212,7 @@ Exemplo:
     ├── garçom
     └── financeiro
 
-Usuário	Senha	Papel	Restaurante
-admin	comanda2025	superadmin	(plataforma toda)
-gerente.brasa	brasa123	manager	Sabor & Brasa
-gerente.verde	verde123	manager	Verde Vida
-garcom.ana	senha123	waiter	Sabor & Brasa
-garcom.carlos	senha123	waiter	Sabor & Brasa
-garcom.julia	senha123	waiter	Verde Vida
-
-E os PINs operacionais (cozinha/financeiro/admin, tela de PIN) são 1234 por padrão pra todo restaurante criado, também vindo do seed.
+O comando `npm run db:seed` cria contas e PINs de demonstração com credenciais fixas, exclusivamente para desenvolvimento local. O script recusa bancos remotos por padrão. Nunca use essas credenciais em um ambiente acessível pela internet; após carregar um seed em ambiente descartável, altere as credenciais antes de expô-lo.
 
 Licença
 
