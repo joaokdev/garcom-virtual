@@ -57,7 +57,7 @@ Requisitos: Node.js 22 ou superior, Docker com Docker Compose e Git.
 4. Aplique o schema e os dados de demonstração: `npm run db:setup` e `npm run db:seed`.
 5. Inicie a aplicação: `npm run dev` e acesse `http://localhost:3000`.
 
-No macOS/Linux, use `cp .env.example .env`. Os scripts `iniciar.bat` e `iniciar.sh` executam esses passos automaticamente. O seed contém contas de demonstração com credenciais conhecidas e se recusa a executar em um banco remoto, salvo com `--force`; use-o apenas para desenvolvimento e nunca exponha essas contas em produção. O `/hub` exige `HUB_MASTER_PIN` com pelo menos 16 caracteres; gere um segredo com o comando comentado em `.env.example` e configure-o como variável de ambiente.
+No macOS/Linux, use `cp .env.example .env`. Os scripts `iniciar.bat` e `iniciar.sh` executam esses passos automaticamente. O seed contém contas de demonstração com credenciais conhecidas, bloqueia execução em produção e exige `--force` para outros bancos remotos; use-o apenas para desenvolvimento e nunca exponha essas contas. O `/hub` exige `HUB_MASTER_PIN` com pelo menos 16 caracteres; gere um segredo com o comando comentado em `.env.example` e configure-o como variável de ambiente.
 
 ## Verificações
 
