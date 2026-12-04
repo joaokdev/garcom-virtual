@@ -64,7 +64,7 @@ export function MenuItemCard({ item, onSelect }: { item: MenuItem; onSelect: (it
           </h3>
         </div>
 
-        <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-[1.5] text-ink-soft">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">
           {description}
         </p>
 

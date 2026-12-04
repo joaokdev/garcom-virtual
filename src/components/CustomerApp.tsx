@@ -310,7 +310,7 @@ export function CustomerApp({
                   {category.items.length}
                 </span>
               </div>
-              <div className="tablet-menu-items divide-y divide-line/70 md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
+              <div className="tablet-menu-items divide-y divide-line/70 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0">
                 {category.items.map((item) => (
                   <div key={item.id} className="menu-reveal lg:border-b lg:border-line/70">
                     <MenuItemCard item={item} onSelect={setSelectedItem} />

@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/dm-sans";
-import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/600.css";
-import "@fontsource/jetbrains-mono/700.css";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { ThemeEffect } from "@/components/layout/ThemeEffect";
 import { KioskGuard } from "@/components/layout/KioskGuard";
