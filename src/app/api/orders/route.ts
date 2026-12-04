@@ -7,12 +7,16 @@ import {
   listActiveOrdersForTable,
   listOrdersByDevice,
 } from "@/lib/db/repositories/orders";
+import { hasValidTableAuth } from "@/lib/table-auth";
 
 export async function POST(request: Request) {
   try {
     const deviceId = getDeviceId(request);
     await enforceRateLimit(`order:${deviceId}`, 20, 60); // 20 pedidos/min por dispositivo
     const body = createOrderSchema.parse(await request.json());
+    if (!(await hasValidTableAuth(body.restaurantId, body.tableId))) {
+      return NextResponse.json({ message: "Acesse com o login desta mesa para continuar." }, { status: 401 });
+    }
 
     const order = await createOrder({
       restaurantId: body.restaurantId,
@@ -43,16 +47,19 @@ export async function GET(request: Request) {
       );
     }
 
-    if (mode === "history") {
-      const orders = await listOrdersByDevice(restaurantId, deviceId);
-      return NextResponse.json({ orders });
-    }
-
     if (!tableId) {
       return NextResponse.json(
         { error: "VALIDATION_ERROR", message: "tableId é obrigatório para mode=active." },
         { status: 422 }
       );
+    }
+    if (!(await hasValidTableAuth(restaurantId, tableId))) {
+      return NextResponse.json({ message: "Acesse com o login desta mesa para continuar." }, { status: 401 });
+    }
+
+    if (mode === "history") {
+      const orders = await listOrdersByDevice(restaurantId, deviceId);
+      return NextResponse.json({ orders });
     }
 
     const orders = await listActiveOrdersForTable(restaurantId, tableId, deviceId);

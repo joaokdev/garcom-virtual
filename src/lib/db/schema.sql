@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS restaurants (
   tagline             TEXT,
   logo_emoji          TEXT NOT NULL DEFAULT '🍽️',
   logo_icon           TEXT,
+  logo_url            TEXT,
+  hero_image_url      TEXT,
+  hero_announcement   TEXT,
   primary_color       TEXT NOT NULL DEFAULT '#E8A33D',
   accent_color        TEXT NOT NULL DEFAULT '#1F4D4A',
   default_locale      TEXT NOT NULL DEFAULT 'pt-BR',
@@ -29,11 +32,19 @@ CREATE TABLE IF NOT EXISTS restaurant_tables (
   restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
   label         TEXT NOT NULL,
   qr_token      TEXT NOT NULL UNIQUE,
+  table_login   TEXT,
+  table_password_hash TEXT,
   capacity      INTEGER NOT NULL DEFAULT 4,
   is_active     BOOLEAN NOT NULL DEFAULT true,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_tables_restaurant ON restaurant_tables(restaurant_id);
+ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS logo_url TEXT;
+ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS hero_image_url TEXT;
+ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS hero_announcement TEXT;
+ALTER TABLE restaurant_tables ADD COLUMN IF NOT EXISTS table_login TEXT;
+ALTER TABLE restaurant_tables ADD COLUMN IF NOT EXISTS table_password_hash TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tables_login ON restaurant_tables (restaurant_id, lower(table_login)) WHERE table_login IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS categories (
   id            TEXT PRIMARY KEY,

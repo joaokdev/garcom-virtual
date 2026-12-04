@@ -5,6 +5,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { createBillRequest, getPendingBillRequestForTable } from "@/lib/db/repositories/billRequests";
 import { getTableById } from "@/lib/db/repositories/restaurants";
 import { ValidationError } from "@/lib/errors";
+import { hasValidTableAuth } from "@/lib/table-auth";
 
 export async function POST(request: Request) {
   try {
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
     const table = await getTableById(body.tableId);
     if (!table || table.restaurantId !== body.restaurantId) {
       throw new ValidationError("Mesa inválida para este restaurante.");
+    }
+    if (!(await hasValidTableAuth(body.restaurantId, body.tableId))) {
+      return NextResponse.json({ error: "Acesse com o login desta mesa para continuar." }, { status: 401 });
     }
 
     const existing = await getPendingBillRequestForTable(body.tableId);

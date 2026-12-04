@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import { RESTAURANT_ICONS, type RestaurantIconKey } from "@/components/brand/restaurant-icons";
 
 /**
@@ -10,11 +11,13 @@ import { RESTAURANT_ICONS, type RestaurantIconKey } from "@/components/brand/res
 export function RestaurantMark({
   name,
   logoIcon,
+  logoUrl,
   size = "md",
   className,
 }: {
   name: string;
   logoIcon?: string | null;
+  logoUrl?: string | null;
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
@@ -42,14 +45,16 @@ export function RestaurantMark({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center bg-brand text-brand-foreground",
+        "relative flex shrink-0 items-center justify-center overflow-hidden bg-brand text-brand-foreground",
         sizeClasses,
         !Icon && cn("font-display font-bold", textSizeClasses),
         className
       )}
       aria-hidden="true"
     >
-      {Icon ? <Icon className={iconSizeClasses} /> : initial}
+      {logoUrl ? (
+        <Image src={logoUrl} alt="" fill unoptimized sizes="64px" className="object-cover" />
+      ) : Icon ? <Icon className={iconSizeClasses} /> : initial}
     </div>
   );
 }

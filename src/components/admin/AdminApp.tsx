@@ -34,12 +34,14 @@ export function AdminApp({
   primaryColor,
   accentColor,
   logoIcon,
+  logoUrl,
 }: {
   slug: string;
   restaurantName: string;
   primaryColor: string;
   accentColor: string;
   logoIcon: string | null;
+  logoUrl: string | null;
 }) {
   const [products, setProducts] = useState<AdminProduct[] | null>(null);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -153,7 +155,7 @@ export function AdminApp({
       <header className="liquid-glass sticky top-0 z-20">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <RestaurantMark name={restaurantName} logoIcon={logoIcon} size="sm" />
+            <RestaurantMark name={restaurantName} logoIcon={logoIcon} logoUrl={logoUrl} size="sm" />
             <div>
               <h1 className="text-title text-ink">{restaurantName}</h1>
               <span className="text-xs font-semibold text-ink-soft">Gestão de Produtos</span>

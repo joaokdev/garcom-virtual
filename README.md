@@ -212,6 +212,12 @@ Usuários
 Configurações
 Dados financeiros
 
+### Configurar tablets e mesas
+
+Ao criar um restaurante no `/hub`, cadastre um usuário e uma senha para cada mesa. O painel do restaurante também permite criar mesas, alterar o acesso e gerar um QR Code para baixar ou imprimir. No tablet, abra o QR Code e entre com as credenciais daquela mesa.
+
+`NEXT_PUBLIC_APP_URL` define o endereço embutido nos QR Codes. Em produção, configure o domínio público do sistema. Na rede local, use um endereço do computador acessível pelo Wi-Fi, não `localhost` (que apontaria para o próprio tablet).
+
 Exemplo:
 
 /comanda
@@ -229,6 +235,8 @@ Exemplo:
     └── financeiro
 
 O comando `npm run db:seed` cria contas e PINs de demonstração com credenciais fixas, exclusivamente para desenvolvimento local. O script recusa bancos remotos por padrão. Nunca use essas credenciais em um ambiente acessível pela internet; após carregar um seed em ambiente descartável, altere as credenciais antes de expô-lo.
+
+No seed local, os logins de mesa seguem o nome normalizado (por exemplo, `mesa-1`) e usam a senha `mesa1234`. Cada senha de mesa é armazenada como hash no banco.
 
 Licença
 

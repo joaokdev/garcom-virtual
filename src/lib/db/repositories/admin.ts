@@ -1,7 +1,8 @@
-import { db } from "@/lib/db/client";
+import { db, withTransaction } from "@/lib/db/client";
 import { randomUUID } from "node:crypto";
 import { AppError } from "@/lib/errors";
 import { hashPin } from "@/lib/db/repositories/auth";
+import { hashPassword } from "@/lib/password";
 import type { I18nText } from "@/types";
 
 export interface AdminCategory {
@@ -321,27 +322,34 @@ export interface RestaurantInput {
   primaryColor: string;
   accentColor: string;
   logoIcon: string | null;
+  logoUrl: string | null;
+  heroImageUrl: string | null;
+  heroAnnouncement: string | null;
   serviceFeePct: number;
   kitchenPin: string;
   financialPin: string;
   adminPin: string;
+  tables: { label: string; capacity: number; login: string; password: string }[];
+  managerName: string;
+  managerUsername: string;
+  managerPassword: string;
 }
 
 export async function createRestaurant(input: RestaurantInput): Promise<string> {
-  // Valida unicidade do slug
-  const existing = await db().query("SELECT id FROM restaurants WHERE slug = $1", [input.slug]);
-  if (existing[0]) {
-    throw new AppError(`O slug "${input.slug}" já está em uso.`, 409, "SLUG_TAKEN");
-  }
+  return withTransaction(async (tx) => {
+    const existing = await tx.query("SELECT id FROM restaurants WHERE slug = $1", [input.slug]);
+    if (existing[0]) throw new AppError(`O slug "${input.slug}" já está em uso.`, 409, "SLUG_TAKEN");
+    const existingManager = await tx.query("SELECT id FROM users WHERE lower(username) = lower($1)", [input.managerUsername]);
+    if (existingManager[0]) throw new AppError("Este usuário de administrador já está em uso.", 409, "USERNAME_TAKEN");
 
-  const restaurantId = `rest_${randomUUID()}`;
-  await db().query(
+    const restaurantId = `rest_${randomUUID()}`;
+    await tx.query(
     `INSERT INTO restaurants (
       id, slug, name, tagline, logo_emoji, logo_icon,
-      primary_color, accent_color, default_locale,
+      primary_color, accent_color, default_locale, logo_url, hero_image_url, hero_announcement,
       service_fee_pct, kitchen_pin_hash, financial_pin_hash, admin_pin_hash,
       is_active, created_at
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pt-BR', $9, $10, $11, $12, true, $13)`,
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pt-BR', $9, $10, $11, $12, $13, $14, $15, true, $16)`,
     [
       restaurantId,
       input.slug,
@@ -351,22 +359,32 @@ export async function createRestaurant(input: RestaurantInput): Promise<string> 
       input.logoIcon,
       input.primaryColor,
       input.accentColor,
+      input.logoUrl,
+      input.heroImageUrl,
+      input.heroAnnouncement,
       input.serviceFeePct,
       hashPin(input.kitchenPin),
       hashPin(input.financialPin),
       hashPin(input.adminPin),
       new Date().toISOString(),
     ]
-  );
-
-  // Cria 4 mesas padrão automaticamente
-  for (let i = 1; i <= 4; i++) {
-    await db().query(
-      `INSERT INTO restaurant_tables (id, restaurant_id, label, qr_token, capacity, is_active, created_at)
-       VALUES ($1, $2, $3, $4, 4, true, $5)`,
-      [`table_${randomUUID()}`, restaurantId, `Mesa ${i}`, randomUUID(), new Date().toISOString()]
     );
-  }
 
-  return restaurantId;
+    // Cada mesa nasce com um acesso próprio, armazenado somente como hash.
+    for (const table of input.tables) {
+      await tx.query(
+      `INSERT INTO restaurant_tables (id, restaurant_id, label, qr_token, table_login, table_password_hash, capacity, is_active, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8)`,
+      [`table_${randomUUID()}`, restaurantId, table.label, randomUUID(), table.login, hashPassword(table.password), table.capacity, new Date().toISOString()]
+      );
+    }
+
+    await tx.query(
+    `INSERT INTO users (id, username, password_hash, display_name, role, restaurant_id, is_active, created_at)
+     VALUES ($1, $2, $3, $4, 'manager', $5, true, $6)`,
+    [`user_${randomUUID()}`, input.managerUsername.toLowerCase(), hashPassword(input.managerPassword), input.managerName, restaurantId, new Date().toISOString()]
+    );
+
+    return restaurantId;
+  });
 }
