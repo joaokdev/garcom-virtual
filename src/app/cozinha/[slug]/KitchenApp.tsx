@@ -26,7 +26,7 @@ export function KitchenApp({ slug, restaurantName, logoIcon }: {
 }) {
   const RestaurantIcon = logoIcon ? RESTAURANT_ICONS[logoIcon as RestaurantIconKey] : undefined;
   const [orders, setOrders] = useState<KitchenOrder[]>([]);
-  const [lastRefresh, setLastRefresh] = useState(new Date());
+  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const prevCountRef = useRef(0);
@@ -136,7 +136,9 @@ export function KitchenApp({ slug, restaurantName, logoIcon }: {
 
           <div className="flex items-center gap-3">
             <span className="text-[11px] text-[var(--color-well-border-dim)]">
-              Atualizado às {lastRefresh.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+              {lastRefresh
+                ? `Atualizado às ${lastRefresh.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                : "Conectando à cozinha…"}
             </span>
             <button
               onClick={fetchOrders}

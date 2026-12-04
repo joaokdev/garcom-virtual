@@ -44,6 +44,7 @@ function updateLens(root: HTMLElement, pointerX: number, pointerY: number) {
 
 export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointerDown, children, ...props }: FishEyeDockProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const touchResetRef = useRef<number | null>(null);
 
   function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
     onPointerMove?.(event);
@@ -52,11 +53,17 @@ export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointe
 
   function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
     onPointerDown?.(event);
+    if (touchResetRef.current !== null) window.clearTimeout(touchResetRef.current);
     if (rootRef.current) updateLens(rootRef.current, event.clientX, event.clientY);
+    if (event.pointerType === "touch" && rootRef.current) {
+      const root = rootRef.current;
+      touchResetRef.current = window.setTimeout(() => resetLens(root), 900);
+    }
   }
 
   function handlePointerLeave(event: ReactPointerEvent<HTMLElement>) {
     onPointerLeave?.(event);
+    if (event.pointerType === "touch") return;
     if (rootRef.current) resetLens(rootRef.current);
   }
 
@@ -64,7 +71,7 @@ export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointe
     <nav
       {...props}
       ref={rootRef}
-      className={className}
+      className="relative isolate"
       data-fisheye-root=""
       data-fisheye-active="false"
       onPointerMove={handlePointerMove}
@@ -72,7 +79,7 @@ export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointe
       onPointerLeave={handlePointerLeave}
     >
       <span className="fisheye-lens" aria-hidden="true" />
-      {children}
+      <div className={className}>{children}</div>
     </nav>
   );
 }

@@ -15,7 +15,7 @@ export function Signature({
     <p
       className={cn(
         "select-none text-center text-[10.5px] font-medium tracking-wide",
-        tone === "dark" ? "text-[#4a4039]" : "text-ink-faint/70",
+        tone === "dark" ? "text-well-ink-faint" : "text-ink-faint/70",
         variant === "fixed" && "pointer-events-none fixed bottom-2 right-3 z-10"
       )}
     >

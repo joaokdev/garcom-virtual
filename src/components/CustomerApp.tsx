@@ -290,7 +290,7 @@ export function CustomerApp({
             limite, deixando nome à esquerda e preço a meio metro de distância.
             Duas colunas a partir de lg mantêm a densidade legível e aproveitam
             a largura sem virar "desktop encolhido" (§36). */}
-        <div ref={menuRoot} className="mx-auto max-w-3xl space-y-9 px-5 pb-4 sm:px-6 lg:max-w-6xl">
+        <div ref={menuRoot} className="tablet-menu-shell mx-auto max-w-3xl space-y-12 px-5 pb-4 sm:px-8 lg:max-w-6xl">
           {filteredMenu.length === 0 && (
             <p className="py-16 text-center text-sm text-ink-soft">
               {t("menu.noResults", { query: searchQuery })}
@@ -302,15 +302,15 @@ export function CustomerApp({
               key={category.id}
               ref={(el) => { sectionRefs.current[category.id] = el; }}
               data-category-id={category.id}
-              className="scroll-mt-36"
+              className="tablet-menu-section scroll-mt-36"
             >
               <div className="flex items-baseline justify-between border-b border-line pb-2.5">
-                <h2 className="font-display text-[1.4rem] font-bold text-ink">{text(category.name)}</h2>
+                <h2 className="tablet-menu-heading font-display text-[1.65rem] font-semibold tracking-tight text-ink">{text(category.name)}</h2>
                 <span className="font-mono text-xs font-semibold text-ink-faint">
                   {category.items.length}
                 </span>
               </div>
-              <div className="divide-y divide-line/70 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0">
+              <div className="tablet-menu-items divide-y divide-line/70 md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
                 {category.items.map((item) => (
                   <div key={item.id} className="menu-reveal lg:border-b lg:border-line/70">
                     <MenuItemCard item={item} onSelect={setSelectedItem} />

@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { Signature } from "@/components/brand/Signature";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { ChefHat, LayoutGrid, Plus, Store, Wallet } from "lucide-react";
+import { AppearanceButton } from "@/components/layout/AppearanceButton";
 
 export const dynamic = "force-dynamic";
 
@@ -18,20 +19,24 @@ export default async function AdminDashboard() {
   const restaurants = await listActiveRestaurants();
 
   return (
-    <div className="min-h-screen bg-stone">
+    <div className="ambient-light min-h-screen bg-stone">
       <header className="liquid-glass sticky top-0 z-10">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <Wordmark iconClassName="h-7 w-7" textClassName="text-xl" />
           <div className="flex items-center gap-3">
-            <span className="text-sm text-ink-soft">{user.displayName}</span>
+            <span className="hidden text-sm font-medium text-ink-soft sm:inline">{user.displayName}</span>
+            <AppearanceButton />
             <LogoutButton />
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-4xl space-y-6 px-6 py-8">
+      <div className="mx-auto max-w-6xl space-y-7 px-5 py-8 sm:px-8">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl font-bold text-ink">Restaurantes</h1>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Administração da plataforma</p>
+            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink">Seus restaurantes</h1>
+          </div>
           <Link
             href="/hub"
             className="flex items-center gap-1.5 rounded-[var(--radius-md)] bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition hover:brightness-105 active:scale-95"
@@ -41,11 +46,11 @@ export default async function AdminDashboard() {
           </Link>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid gap-5 xl:grid-cols-2">
           {restaurants.map((r) => (
             <div
               key={r.id}
-              className="overflow-hidden rounded-[var(--radius-lg)] bg-paper shadow-[var(--shadow-card)]"
+              className="group overflow-hidden rounded-[1.6rem] border border-line/70 bg-paper/90 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
               style={{ "--brand": r.primaryColor } as React.CSSProperties}
             >
               <div className="flex items-center gap-4 border-b border-line p-4">

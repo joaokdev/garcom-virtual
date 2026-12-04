@@ -260,7 +260,7 @@ export function RestaurantHubClient({
     <div style={brandStyle} className="min-h-screen bg-stone">
       {/* Header */}
       <header className="liquid-glass sticky top-0 z-20">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
             <RestaurantMark name={restaurant.name} logoIcon={restaurant.logoIcon} logoUrl={restaurant.logoUrl} size="sm" />
             <div>
@@ -306,7 +306,11 @@ export function RestaurantHubClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-4 px-5 py-5">
+      <main className="mx-auto max-w-6xl space-y-5 px-5 py-7 sm:px-8">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Painel do proprietário</p>
+          <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-ink">Tudo do seu restaurante</h2>
+        </div>
 
         {/* Tab: Mesas */}
         {activeTab === "mesas" && (
@@ -364,14 +368,14 @@ export function RestaurantHubClient({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {tables.map((table) => (
                 <div key={table.id} className="group relative">
                   <a
                     href={`/m/${restaurant.slug}/${table.qrToken}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center gap-2 rounded-[var(--radius-lg)] bg-paper p-5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-lift)] active:scale-[0.97]"
+                    className="flex min-h-36 flex-col items-center gap-2 rounded-[1.4rem] border border-line/70 bg-paper/90 p-5 shadow-[var(--shadow-card)] transition duration-200 hover:-translate-y-1 hover:border-brand/35 hover:shadow-[var(--shadow-lift)] active:scale-[0.98]"
                   >
                     <div
                       className="flex h-10 w-10 items-center justify-center rounded-full"
@@ -450,12 +454,12 @@ export function RestaurantHubClient({
 
         {/* Tab: Módulos */}
         {activeTab === "modulos" && (
-          <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {MODULES.map(({ label, icon: Icon, href, color }) => (
               <a
                 key={href}
                 href={href}
-                className="flex items-center gap-4 rounded-[var(--radius-lg)] bg-paper p-4 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-lift)] active:scale-[0.98]"
+                className="flex items-center gap-4 rounded-[1.4rem] border border-line/70 bg-paper/90 p-5 shadow-[var(--shadow-card)] transition duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] active:scale-[0.98]"
               >
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)]"
@@ -465,7 +469,7 @@ export function RestaurantHubClient({
                 </div>
                 <div>
                   <p className="font-semibold text-ink">{label}</p>
-                  <p className="text-xs text-ink-soft">Requer PIN de acesso</p>
+                  <p className="text-xs text-ink-soft">Disponível na sua conta de proprietário</p>
                 </div>
               </a>
             ))}

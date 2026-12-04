@@ -20,11 +20,16 @@ export function CategoryNav({
   const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const button = activeRef.current;
+    const root = button?.closest<HTMLElement>("[data-fisheye-root]");
+    const track = root?.querySelector<HTMLElement>(".scroll-no-bar");
+    if (!button || !track) return;
+    const nextLeft = button.offsetLeft - (track.clientWidth - button.offsetWidth) / 2;
+    track.scrollTo({ left: nextLeft, behavior: "smooth" });
   }, [activeId]);
 
   return (
-    <FishEyeDock aria-label="Categorias do cardápio" className="scroll-no-bar flex gap-2 overflow-x-auto px-5 py-3 sm:px-6">
+    <FishEyeDock aria-label="Categorias do cardápio" className="scroll-no-bar flex min-w-0 gap-2 overflow-x-auto px-5 py-3.5 sm:px-6">
       {categories.map((category) => {
         const isActive = category.id === activeId;
         return (
@@ -36,7 +41,7 @@ export function CategoryNav({
             data-fisheye-item=""
             aria-current={isActive ? "true" : undefined}
             className={cn(
-              "fisheye-item relative shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold active:scale-95 transition-transform duration-150",
+              "fisheye-item relative flex min-h-11 shrink-0 items-center rounded-full px-5 py-2.5 text-sm font-semibold active:scale-95 transition-transform duration-150",
               isActive ? "text-paper" : "text-ink-soft hover:text-ink"
             )}
           >
