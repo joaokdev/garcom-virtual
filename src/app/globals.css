@@ -20,8 +20,9 @@
   --color-success: #1E6B42;
   --color-danger: #C1392B;
 
-  --font-display: "Newsreader Variable", "Newsreader", ui-serif, Georgia, serif;
-  --font-body: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Uma única família tipográfica intencional em toda a plataforma. */
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-body);
 
   /* Escala editorial ajustada para leitura à distância num tablet. */
@@ -97,7 +98,10 @@
   --layout-card-inset: clamp(1rem, 1.7vw, 1.5rem);
 }
 
-* { border-color: var(--color-line); }
+*, *::before, *::after {
+  border-color: var(--color-line);
+  font-family: var(--font-body);
+}
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);

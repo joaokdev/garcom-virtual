@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/newsreader";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 import { ThemeEffect } from "@/components/layout/ThemeEffect";
 import { KioskGuard } from "@/components/layout/KioskGuard";
