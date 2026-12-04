@@ -16,6 +16,11 @@ if (!connectionString) {
   process.exit(1);
 }
 
+if (process.env.NODE_ENV === "production" && (process.env.HUB_MASTER_PIN ?? "").length < 16) {
+  console.error("[ensure-db] HUB_MASTER_PIN deve estar configurado com pelo menos 16 caracteres em produção.");
+  process.exit(1);
+}
+
 const isLocal = /localhost|127\.0\.0\.1/.test(connectionString);
 const ssl =
   process.env.DATABASE_SSL === "true"
@@ -73,6 +78,13 @@ async function main() {
   );
   if (rateLimitsRemoved > 0) {
     console.log(`[ensure-db] ${rateLimitsRemoved} limite(s) de taxa antigo(s) removido(s).`);
+  }
+
+  const { rowCount: authAttemptsRemoved } = await client.query(
+    "DELETE FROM auth_attempts WHERE updated_at < now() - interval '30 days' AND (locked_until IS NULL OR locked_until < now())"
+  );
+  if (authAttemptsRemoved > 0) {
+    console.log(`[ensure-db] ${authAttemptsRemoved} registro(s) antigo(s) de tentativas removido(s).`);
   }
 
   const { rows } = await client.query("SELECT COUNT(*)::int AS n FROM restaurants");

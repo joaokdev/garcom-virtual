@@ -41,7 +41,7 @@ console.log("[comanda/seed] DATABASE_URL :", connectionString.replace(/:[^:@]+@/
 console.log("[comanda/seed] ────────────────────────────────────────────");
 
 // Este script insere usuários de demonstração com SENHAS FIXAS E CONHECIDAS
-// (ex.: admin/comanda2025 — ver credenciais impressas no final). Rodar isso
+// (ex.: admin/comanda2025). Rodar isso
 // contra um banco de produção deixaria essas contas ativas e utilizáveis
 // por qualquer pessoa que tenha lido este arquivo (ele é público no repo).
 // Por segurança, recusamos rodar contra qualquer banco que não pareça ser

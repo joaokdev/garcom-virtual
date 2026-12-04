@@ -156,16 +156,19 @@ export default function HubPage() {
         <div className="space-y-5">
           {/* Master PIN */}
           <Section title="Acesso">
-            <Field label="Master PIN da plataforma">
+            <Field label="Senha mestra da plataforma">
               <input
                 type="password"
                 value={masterPin}
                 onChange={(e) => setMasterPin(e.target.value)}
-                placeholder="PIN de acesso ao hub"
+                minLength={16}
+                maxLength={256}
+                autoComplete="current-password"
+                placeholder="Mínimo de 16 caracteres"
                 className={input()}
               />
               {process.env.NODE_ENV !== "production" && (
-                <p className="text-xs text-ink-faint">Configure HUB_MASTER_PIN no ambiente do servidor.</p>
+              <p className="text-xs text-ink-faint">Configure HUB_MASTER_PIN no servidor. Use pelo menos 16 caracteres.</p>
               )}
             </Field>
           </Section>
@@ -270,7 +273,7 @@ export default function HubPage() {
             size="lg"
             fullWidth
             loading={saving}
-            disabled={!name.trim() || !slug.trim() || !masterPin.trim() || kitchenPin.length < 6 || financialPin.length < 6 || adminPin.length < 6}
+            disabled={!name.trim() || !slug.trim() || masterPin.length < 16 || kitchenPin.length < 6 || financialPin.length < 6 || adminPin.length < 6}
             onClick={handleSubmit}
           >
             Criar restaurante
