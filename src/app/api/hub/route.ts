@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createRestaurant } from "@/lib/db/repositories/admin";
 import { handleApiError, getClientIp } from "@/lib/api-handler";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { operationalPinSchema } from "@/lib/validation";
 
 const createRestaurantSchema = z.object({
   masterPin: z.string().min(16).max(256),
@@ -18,9 +19,9 @@ const createRestaurantSchema = z.object({
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#1A4D3A"),
   logoIcon: z.enum(["flame", "leaf", "coffee", "fish", "wheat"]).nullable().default(null),
   serviceFeePct: z.number().min(0).max(30).default(10),
-  kitchenPin: z.string().min(6).max(20),
-  financialPin: z.string().min(6).max(20),
-  adminPin: z.string().min(6).max(20),
+  kitchenPin: operationalPinSchema,
+  financialPin: operationalPinSchema,
+  adminPin: operationalPinSchema,
 });
 
 export async function POST(request: Request) {

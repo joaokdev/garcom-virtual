@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createOrderSchema, feedbackSchema } from "@/lib/validation";
+import { createOrderSchema, feedbackSchema, operationalPinSchema } from "@/lib/validation";
 
 describe("createOrderSchema", () => {
   const validOrder = {
@@ -27,5 +27,14 @@ describe("feedbackSchema", () => {
     for (const rating of [0, 6, 3.5]) {
       expect(feedbackSchema.safeParse({ restaurantId: "r1", rating }).success).toBe(false);
     }
+  });
+});
+
+describe("operationalPinSchema", () => {
+  it("accepts exactly six numeric digits", () => {
+    expect(operationalPinSchema.safeParse("482951").success).toBe(true);
+    expect(operationalPinSchema.safeParse("1234").success).toBe(false);
+    expect(operationalPinSchema.safeParse("1234567").success).toBe(false);
+    expect(operationalPinSchema.safeParse("12a456").success).toBe(false);
   });
 });
