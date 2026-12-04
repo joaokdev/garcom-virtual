@@ -23,7 +23,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           "relative inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-pill)] transition-all duration-150 active:scale-90 shrink-0",
           // "ghost" é a ação flutuante típica sobre conteúdo (header, cards) —
           // camada 3, por isso material em vez de superfície sólida.
-          variant === "ghost" && "material-ultra-thin text-ink hover:brightness-[1.03]",
+          variant === "ghost" && "liquid-glass text-ink hover:brightness-[1.03]",
           variant === "solid" && "bg-brand text-brand-foreground hover:brightness-105",
           className
         )}

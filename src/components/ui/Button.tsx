@@ -35,7 +35,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   danger: "bg-danger text-white hover:brightness-105 active:brightness-95",
   // Camada 3 (funcional/flutuante) — usar só sobre conteúdo, nunca sobre
   // outro material translúcido. Ex.: ação flutuante sobre o cardápio.
-  glass: "material-thick text-ink hover:brightness-[1.02] active:brightness-95 shadow-md",
+  glass: "relative liquid-glass text-ink hover:brightness-[1.02] active:brightness-95",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {

@@ -34,7 +34,7 @@ function ToastItem({ id, message, variant }: { id: string; message: string; vari
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.95 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="material-thick flex items-center gap-2.5 rounded-[var(--radius-lg)] px-4 py-3 max-w-sm pointer-events-auto"
+      className="relative liquid-glass flex items-center gap-2.5 rounded-[var(--radius-lg)] px-4 py-3 max-w-sm pointer-events-auto"
       role="status"
     >
       <Icon className={`h-5 w-5 shrink-0 ${tone}`} aria-hidden="true" />

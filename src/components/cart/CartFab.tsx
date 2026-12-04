@@ -33,11 +33,11 @@ export function CartFab({
             initial={{ scale: 1 }}
             animate={{ scale: [1, 1.045, 1] }}
             transition={{ duration: 0.32, ease: [0.34, 1.56, 0.64, 1] }}
-            className="flex items-center justify-between rounded-[var(--radius-lg)] bg-ink px-5 py-4 shadow-[var(--shadow-floating)] active:scale-[0.98] transition-transform duration-150"
+            className="relative liquid-glass flex items-center justify-between rounded-[var(--radius-lg)] px-5 py-4 text-ink active:scale-[0.98] transition-transform duration-150"
           >
             <span className="flex items-center gap-3">
               <span className="relative flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-white/10">
-                <ShoppingBag className="h-5 w-5 text-paper" />
+                <ShoppingBag className="h-5 w-5 text-ink" />
                 <AnimatePresence mode="popLayout">
                   <motion.span
                     key={itemCount}
@@ -51,9 +51,9 @@ export function CartFab({
                   </motion.span>
                 </AnimatePresence>
               </span>
-              <span className="font-bold text-paper">{t("cart.title")}</span>
+              <span className="font-bold text-ink">{t("cart.title")}</span>
             </span>
-            <span className="font-mono text-base font-bold text-paper">
+            <span className="font-mono text-base font-bold text-ink">
               {formatCurrencyCents(subtotalCents)}
             </span>
           </motion.div>

@@ -110,7 +110,7 @@ export function KitchenApp({ slug, restaurantName, logoIcon }: {
   return (
     <div className="min-h-screen bg-[var(--color-well)] text-[var(--color-well-ink)]">
       {/* Header */}
-      <header className="material-well-regular sticky top-0 z-20">
+      <header className="liquid-glass-well sticky top-0 z-20">
         <div className="flex items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-well-surface)]">

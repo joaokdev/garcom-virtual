@@ -19,7 +19,7 @@ export default async function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-stone">
-      <header className="material-thin sticky top-0 z-10">
+      <header className="liquid-glass sticky top-0 z-10">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <Wordmark iconClassName="h-7 w-7" textClassName="text-xl" />
           <div className="flex items-center gap-3">

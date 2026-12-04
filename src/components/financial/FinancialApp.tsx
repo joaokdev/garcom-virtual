@@ -123,7 +123,7 @@ export function FinancialApp({
   return (
     <div style={brandStyle} className="min-h-screen bg-stone">
       {/* Header */}
-      <header className="material-thin sticky top-0 z-20">
+      <header className="liquid-glass sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
             <RestaurantMark name={restaurantName} logoIcon={logoIcon} size="sm" />
