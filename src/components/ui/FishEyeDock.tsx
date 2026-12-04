@@ -6,6 +6,7 @@ import type { ComponentPropsWithoutRef, PointerEvent as ReactPointerEvent } from
 type FishEyeDockProps = ComponentPropsWithoutRef<"nav">;
 
 function resetLens(root: HTMLElement) {
+  root.dataset.fisheyeActive = "false";
   root.style.removeProperty("--glass-x");
   root.style.removeProperty("--glass-y");
 
@@ -23,6 +24,7 @@ function updateLens(root: HTMLElement, pointerX: number, pointerY: number) {
 
   const bounds = root.getBoundingClientRect();
   if (bounds.width === 0) return;
+  root.dataset.fisheyeActive = "true";
 
   root.style.setProperty("--glass-x", `${((pointerX - bounds.left) / bounds.width) * 100}%`);
   root.style.setProperty("--glass-y", `${((pointerY - bounds.top) / Math.max(bounds.height, 1)) * 100}%`);
@@ -35,12 +37,12 @@ function updateLens(root: HTMLElement, pointerX: number, pointerY: number) {
     const distance = Math.abs(pointerX - (itemBounds.left + itemBounds.width / 2));
     const influence = Math.exp(-0.5 * (distance / radius) ** 2);
 
-    item.style.setProperty("--fisheye-scale", (1 + influence * 0.22).toFixed(3));
-    item.style.setProperty("--fisheye-lift", `${(influence * -8).toFixed(2)}px`);
+    item.style.setProperty("--fisheye-scale", (1 + influence * 0.46).toFixed(3));
+    item.style.setProperty("--fisheye-lift", `${(influence * -13).toFixed(2)}px`);
   }
 }
 
-export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointerDown, ...props }: FishEyeDockProps) {
+export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointerDown, children, ...props }: FishEyeDockProps) {
   const rootRef = useRef<HTMLElement>(null);
 
   function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
@@ -64,9 +66,13 @@ export function FishEyeDock({ className, onPointerMove, onPointerLeave, onPointe
       ref={rootRef}
       className={className}
       data-fisheye-root=""
+      data-fisheye-active="false"
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onPointerLeave={handlePointerLeave}
-    />
+    >
+      <span className="fisheye-lens" aria-hidden="true" />
+      {children}
+    </nav>
   );
 }
