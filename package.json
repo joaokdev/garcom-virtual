@@ -9,6 +9,8 @@
     "start": "next start",
     "start:prod": "node scripts/ensure-db.mjs && next start",
     "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "db:setup": "node scripts/ensure-db.mjs",
     "db:seed": "node scripts/seed.mjs",
     "db:reset": "node scripts/reset-db.mjs && npm run db:seed"
@@ -37,7 +39,8 @@
     "eslint": "^9.18.0",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4.3.1",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.5.0"

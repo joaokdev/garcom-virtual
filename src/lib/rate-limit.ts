@@ -34,6 +34,4 @@ export async function enforceRateLimit(
       "RATE_LIMITED"
     );
   }
-
-  await db().query("UPDATE rate_limits SET count = count + 1 WHERE bucket_key = $1", [bucketKey]);
 }
