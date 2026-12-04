@@ -4,6 +4,7 @@ node_modules/
 out/
 *.tsbuildinfo
 .turbo/
+work/
 
 # Environment files: commit only the documented example
 .env
