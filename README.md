@@ -59,6 +59,10 @@ Requisitos: Node.js 22 ou superior, Docker com Docker Compose e Git.
 
 No macOS/Linux, use `cp .env.example .env`. Os scripts `iniciar.bat` e `iniciar.sh` executam esses passos automaticamente. O seed contém contas de demonstração com credenciais conhecidas e se recusa a executar em um banco remoto, salvo com `--force`; use-o apenas para desenvolvimento e nunca exponha essas contas em produção. O `/hub` exige `HUB_MASTER_PIN` com pelo menos 16 caracteres; gere um segredo com o comando comentado em `.env.example` e configure-o como variável de ambiente.
 
+## Verificações
+
+Rode `npm test`, `npm run lint`, `npx tsc --noEmit` e `npm run build` antes de integrar mudanças. O GitHub Actions executa essas verificações em pushes para `main` e branches `melhoria/*`, além de pull requests.
+
 
 O Comanda é um sistema desenvolvido para ser utilizado diretamente nos tablets disponibilizados nas mesas do restaurante.
 
