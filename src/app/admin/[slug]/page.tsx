@@ -36,6 +36,7 @@ export default async function AdminPage({ params }: PageProps) {
       primaryColor={restaurant.primaryColor}
       accentColor={restaurant.accentColor}
       logoIcon={restaurant.logoIcon}
+      logoUrl={restaurant.logoUrl}
     />
   );
 }

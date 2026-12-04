@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   Settings,
+  Pencil,
 } from "lucide-react";
 import { RestaurantMark } from "@/components/brand/RestaurantMark";
 import { LogoMark } from "@/components/brand/LogoMark";
@@ -25,6 +26,8 @@ import { getReadableForeground } from "@/lib/utils";
 import { formatCurrencyCents } from "@/lib/i18n";
 import type { Restaurant, RestaurantTableInfo } from "@/types";
 import type { RestaurantWaiterCommission } from "@/lib/db/repositories/commission";
+import { ImageDropzone } from "@/components/admin/ImageDropzone";
+import { TableQrDialog } from "@/components/hub/TableQrDialog";
 
 export function RestaurantHubClient({
   restaurant,
@@ -38,9 +41,10 @@ export function RestaurantHubClient({
   currentUser: { id: string; role: string; displayName: string };
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"mesas" | "modulos" | "garcons">("mesas");
+  const [activeTab, setActiveTab] = useState<"mesas" | "modulos" | "garcons" | "marca">("mesas");
   const [waiters, setWaiters] = useState<RestaurantWaiterCommission[]>(initialWaiters);
   const [tables, setTables] = useState<RestaurantTableInfo[]>(initialTables);
+  const [qrTable, setQrTable] = useState<RestaurantTableInfo | null>(null);
   const [savingPct, setSavingPct] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -50,6 +54,16 @@ export function RestaurantHubClient({
   const [newTableCapacity, setNewTableCapacity] = useState("4");
   const [addingTable, setAddingTable] = useState(false);
   const [tableError, setTableError] = useState<string | null>(null);
+  const [newTableLogin, setNewTableLogin] = useState("");
+  const [newTablePassword, setNewTablePassword] = useState("");
+  const [editingTableId, setEditingTableId] = useState<string | null>(null);
+  const [editTableLogin, setEditTableLogin] = useState("");
+  const [editTablePassword, setEditTablePassword] = useState("");
+  const [brandLogo, setBrandLogo] = useState(restaurant.logoUrl);
+  const [brandHero, setBrandHero] = useState(restaurant.heroImageUrl);
+  const [brandAnnouncement, setBrandAnnouncement] = useState(restaurant.heroAnnouncement ?? "");
+  const [brandSaving, setBrandSaving] = useState(false);
+  const [brandError, setBrandError] = useState<string | null>(null);
 
   // Novo garçom
   const [newName, setNewName] = useState("");
@@ -127,8 +141,8 @@ export function RestaurantHubClient({
 
   async function handleAddTable() {
     setTableError(null);
-    if (!newTableLabel.trim()) {
-      setTableError("Dê um nome pra mesa (ex.: Mesa 5, Varanda 1).");
+    if (!newTableLabel.trim() || newTableLogin.trim().length < 3 || newTablePassword.length < 8) {
+      setTableError("Informe o nome da mesa, um usuário e uma senha com pelo menos 8 caracteres.");
       return;
     }
     const capacity = Number(newTableCapacity);
@@ -141,14 +155,57 @@ export function RestaurantHubClient({
       const res = await fetch(`/api/tables?restaurantId=${restaurant.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label: newTableLabel.trim(), capacity }),
+        body: JSON.stringify({ label: newTableLabel.trim(), capacity, login: newTableLogin.trim(), password: newTablePassword }),
       });
       const data = await res.json();
-      if (!res.ok) { setTableError(data.error ?? "Erro ao criar mesa."); return; }
+      if (!res.ok) { setTableError(data.message ?? data.error ?? "Erro ao criar mesa."); return; }
       setTables((prev) => [...prev, data.table]);
-      setNewTableLabel(""); setNewTableCapacity("4"); setAddingTableForm(false);
+      setNewTableLabel(""); setNewTableCapacity("4"); setNewTableLogin(""); setNewTablePassword(""); setAddingTableForm(false);
     } finally {
       setAddingTable(false);
+    }
+  }
+
+  function startTableCredentialsEdit(table: RestaurantTableInfo) {
+    setEditingTableId(table.id);
+    setEditTableLogin(table.tableLogin ?? "");
+    setEditTablePassword("");
+    setTableError(null);
+  }
+
+  async function saveTableCredentials(tableId: string) {
+    setTableError(null);
+    if (editTableLogin.trim().length < 3 || (editTablePassword && editTablePassword.length < 8)) {
+      setTableError("O usuário precisa ter 3 caracteres e a nova senha, no mínimo 8.");
+      return;
+    }
+    const response = await fetch(`/api/tables?restaurantId=${restaurant.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tableId, login: editTableLogin.trim(), password: editTablePassword || undefined }),
+    });
+    const data = await response.json();
+    if (!response.ok) { setTableError(data.message ?? data.error ?? "Não foi possível atualizar o acesso."); return; }
+    setTables((prev) => prev.map((table) => table.id === tableId ? data.table : table));
+    setEditingTableId(null);
+  }
+
+  async function saveBrandSettings() {
+    setBrandError(null);
+    setBrandSaving(true);
+    try {
+      const response = await fetch(`/api/restaurant/brand?restaurantId=${restaurant.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logoUrl: brandLogo, heroImageUrl: brandHero, heroAnnouncement: brandAnnouncement }),
+      });
+      const data = await response.json();
+      if (!response.ok) { setBrandError(data.message ?? data.error ?? "Não foi possível salvar a marca."); return; }
+      router.refresh();
+    } catch {
+      setBrandError("Não foi possível conectar ao servidor.");
+    } finally {
+      setBrandSaving(false);
     }
   }
 
@@ -189,6 +246,7 @@ export function RestaurantHubClient({
     { id: "mesas" as const, label: "Mesas", icon: QrCode },
     { id: "modulos" as const, label: "Módulos", icon: ChefHat },
     { id: "garcons" as const, label: "Garçons", icon: Users },
+    { id: "marca" as const, label: "Marca", icon: Store },
   ];
 
   const MODULES = [
@@ -204,7 +262,7 @@ export function RestaurantHubClient({
       <header className="liquid-glass sticky top-0 z-20">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <RestaurantMark name={restaurant.name} logoIcon={restaurant.logoIcon} size="sm" />
+            <RestaurantMark name={restaurant.name} logoIcon={restaurant.logoIcon} logoUrl={restaurant.logoUrl} size="sm" />
             <div>
               <h1 className="font-display text-[1.05rem] font-bold text-ink">{restaurant.name}</h1>
               <p className="text-xs text-ink-soft">{currentUser.displayName}</p>
@@ -284,6 +342,21 @@ export function RestaurantHubClient({
                     className="w-20 rounded-[var(--radius-md)] border border-line bg-stone px-3 py-2 text-center text-sm text-ink outline-none focus:border-brand"
                   />
                 </div>
+                <input
+                  value={newTableLogin}
+                  onChange={(e) => setNewTableLogin(e.target.value)}
+                  placeholder="Usuário (ex.: mesa-05)"
+                  autoCapitalize="none"
+                  className="w-full rounded-[var(--radius-md)] border border-line bg-stone px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                />
+                <input
+                  type="password"
+                  value={newTablePassword}
+                  onChange={(e) => setNewTablePassword(e.target.value)}
+                  placeholder="Senha da mesa (8+ caracteres)"
+                  autoComplete="new-password"
+                  className="w-full rounded-[var(--radius-md)] border border-line bg-stone px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+                />
                 {tableError && <p className="text-xs font-medium text-danger">{tableError}</p>}
                 <Button size="md" onClick={handleAddTable} disabled={addingTable} className="w-full">
                   {addingTable ? "Criando..." : "Criar mesa"}
@@ -310,6 +383,30 @@ export function RestaurantHubClient({
                     <span className="text-[11px] text-ink-faint">{table.capacity} lugares</span>
                   </a>
                   <button
+                    type="button"
+                    onClick={() => startTableCredentialsEdit(table)}
+                    className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line/70 bg-paper/70 px-3 py-2 text-[11px] font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand"
+                  >
+                    <Pencil className="h-3 w-3" /> Acesso: {table.tableLogin ?? "configurar"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrTable(table)}
+                    className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-line/70 bg-paper/70 px-3 py-2 text-[11px] font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand"
+                  >
+                    <QrCode className="h-3.5 w-3.5" /> Ver e baixar QR Code
+                  </button>
+                  {editingTableId === table.id && (
+                    <div className="mt-2 space-y-2 rounded-2xl border border-line bg-paper p-3 shadow-[var(--shadow-card)]">
+                      <input value={editTableLogin} onChange={(event) => setEditTableLogin(event.target.value)} placeholder="Usuário" autoCapitalize="none" className="w-full rounded-xl border border-line bg-stone px-3 py-2 text-xs text-ink outline-none focus:border-brand" />
+                      <input type="password" value={editTablePassword} onChange={(event) => setEditTablePassword(event.target.value)} placeholder="Nova senha (vazio mantém a atual)" autoComplete="new-password" className="w-full rounded-xl border border-line bg-stone px-3 py-2 text-xs text-ink outline-none focus:border-brand" />
+                      <div className="flex gap-2">
+                        <Button size="md" fullWidth onClick={() => saveTableCredentials(table.id)}>Salvar acesso</Button>
+                        <Button size="md" variant="secondary" onClick={() => setEditingTableId(null)}>Cancelar</Button>
+                      </div>
+                    </div>
+                  )}
+                  <button
                     onClick={(e) => { e.preventDefault(); handleDeleteTable(table.id); }}
                     className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-danger text-white opacity-0 shadow-[var(--shadow-sm)] transition group-hover:opacity-100 sm:opacity-100"
                     title="Remover mesa"
@@ -322,6 +419,32 @@ export function RestaurantHubClient({
             {tables.length === 0 && (
               <p className="py-8 text-center text-sm text-ink-faint">Nenhuma mesa cadastrada.</p>
             )}
+          </div>
+        )}
+
+        {activeTab === "marca" && (
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-[var(--radius-lg)] bg-paper shadow-[var(--shadow-card)]">
+              <div className="border-b border-line px-5 py-3.5">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-ink-faint">Marca e campanha do cardápio</p>
+              </div>
+              <div className="space-y-4 p-5">
+                <label className="block space-y-2">
+                  <span className="text-sm font-semibold text-ink">Logo</span>
+                  <ImageDropzone value={brandLogo} onChange={setBrandLogo} />
+                </label>
+                <label className="block space-y-2">
+                  <span className="text-sm font-semibold text-ink">Banner da hero no tablet</span>
+                  <ImageDropzone value={brandHero} onChange={setBrandHero} />
+                </label>
+                <label className="block space-y-2">
+                  <span className="text-sm font-semibold text-ink">Chamada da campanha</span>
+                  <input value={brandAnnouncement} onChange={(event) => setBrandAnnouncement(event.target.value)} maxLength={180} placeholder="Ex.: Novidades da estação" className="w-full rounded-[var(--radius-lg)] border border-line bg-stone px-4 py-3 text-sm text-ink outline-none focus:border-brand" />
+                </label>
+                {brandError && <p role="alert" className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{brandError}</p>}
+                <Button variant="primary" size="lg" fullWidth loading={brandSaving} onClick={saveBrandSettings}>Salvar identidade visual</Button>
+              </div>
+            </div>
           </div>
         )}
 
@@ -492,6 +615,7 @@ export function RestaurantHubClient({
       </main>
 
       <SettingsSheet isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <TableQrDialog table={qrTable} restaurantSlug={restaurant.slug} onClose={() => setQrTable(null)} />
     </div>
   );
 }

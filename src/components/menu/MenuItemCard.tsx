@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { UtensilsCrossed } from "lucide-react";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import { formatCurrencyCents } from "@/lib/i18n";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { cn } from "@/lib/utils";
@@ -45,39 +45,31 @@ export function MenuItemCard({ item, onSelect }: { item: MenuItem; onSelect: (it
       type="button"
       onClick={() => onSelect(item)}
       disabled={!item.isAvailable}
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       whileTap={item.isAvailable ? { scale: 0.975 } : undefined}
       className={cn(
-        "group flex w-full items-start gap-4 py-4 text-left",
-        "disabled:opacity-40 disabled:cursor-not-allowed"
+        "group menu-item-surface flex w-full items-center gap-3.5 rounded-[1.35rem] border border-line/55 bg-paper/68 p-3 text-left shadow-[0_5px_16px_rgb(50_32_19/0.035)] transition-[transform,box-shadow,border-color,background] duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-paper hover:shadow-[0_14px_30px_rgb(50_32_19/0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "disabled:cursor-not-allowed disabled:opacity-45"
       )}
     >
       <ItemImage
         src={item.imageUrl}
         alt={name}
-        className="h-[88px] w-[88px] shrink-0 rounded-[var(--radius-lg)] sm:h-24 sm:w-24"
+        className="h-[92px] w-[92px] shrink-0 rounded-[1.05rem] shadow-[0_5px_14px_rgb(30_20_14/0.1)] sm:h-[104px] sm:w-[104px]"
       />
 
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-display text-[1.05rem] font-semibold leading-snug text-ink">
+      <div className="min-w-0 flex-1 py-1">
+        <div className="flex items-start justify-between gap-2.5">
+          <h3 className="font-display text-[1.12rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink">
             {name}
           </h3>
-          <span className="shrink-0 font-mono text-[15px] font-semibold text-ink">
-            {hasVariablePrice && <span className="mr-0.5 text-[11px] font-sans font-medium text-ink-faint">desde</span>}
-            {formatCurrencyCents(item.priceCents)}
-          </span>
         </div>
 
-        <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-relaxed text-ink-soft">
+        <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-[1.5] text-ink-soft">
           {description}
         </p>
 
         {(item.isChefRecommendation || item.tags.length > 0 || !item.isAvailable) && (
-          <div className="mt-1.5 flex items-center gap-2 text-[11.5px] font-medium">
+          <div className="mt-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.08em]">
             {!item.isAvailable && (
               <span className="text-danger">{t("menu.unavailable")}</span>
             )}
@@ -92,6 +84,15 @@ export function MenuItemCard({ item, onSelect }: { item: MenuItem; onSelect: (it
             )}
           </div>
         )}
+      </div>
+      <div className="flex shrink-0 flex-col items-end justify-between self-stretch py-1">
+        <span className="rounded-full bg-stone/90 px-2.5 py-1 font-display text-[13px] font-semibold tracking-[-0.02em] text-ink">
+          {hasVariablePrice && <span className="mr-1 text-[9px] font-sans font-medium uppercase tracking-wider text-ink-faint">a partir de</span>}
+          {formatCurrencyCents(item.priceCents)}
+        </span>
+        <span className="grid h-8 w-8 place-items-center rounded-full border border-brand/20 bg-brand/[0.07] text-brand transition group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
+          <Plus className="h-4 w-4" strokeWidth={2.2} />
+        </span>
       </div>
     </motion.button>
   );

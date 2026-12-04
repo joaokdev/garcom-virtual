@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { CSSProperties } from "react";
 import { Header } from "@/components/layout/Header";
 import { MenuHero } from "@/components/menu/MenuHero";
@@ -32,6 +34,7 @@ import {
 import { CustomerGate } from "@/components/CustomerGate";
 import {
   getTableSession,
+  createTableSession,
   clearTableSession,
   type TableSession,
 } from "@/lib/table-session";
@@ -41,20 +44,30 @@ export function CustomerApp({
   restaurant,
   table,
   initialMenu,
+  hasTableAccess,
 }: {
   restaurant: Restaurant;
   table: RestaurantTableInfo;
   initialMenu: MenuCategoryWithItems[];
+  hasTableAccess: boolean;
 }) {
   const { t, text } = useTranslation();
   const pushToast = useToastStore((s) => s.push);
 
   // Sessão do cliente atual nesta mesa.
   // null = nenhum cliente identificado → exibe o gate de entrada.
-  const [session, setSession] = useState<TableSession | null>(() => {
-    if (typeof window === "undefined") return null;
-    return getTableSession(restaurant.id, table.id);
-  });
+  const [session, setSession] = useState<TableSession | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (hasTableAccess) {
+        setSession(getTableSession(restaurant.id, table.id) ?? createTableSession(restaurant.id, table.id));
+      }
+      setSessionReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hasTableAccess, restaurant.id, table.id]);
 
   // O contextKey do carrinho usa o sessionId — não mais restaurantId:tableId.
   // Isso garante que cada cliente tem um carrinho completamente isolado.
@@ -78,6 +91,7 @@ export function CustomerApp({
   const [confirmation, setConfirmation] = useState<{ order: OrderRecord; estimatedMinutes: number } | null>(null);
 
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const menuRoot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetchRecommendations(restaurant.id)
@@ -100,6 +114,29 @@ export function CustomerApp({
     Object.values(sectionRefs.current).forEach((el) => el && observer.observe(el));
     return () => observer.disconnect();
   }, [initialMenu]);
+
+  useEffect(() => {
+    const root = menuRoot.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const context = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>(".menu-reveal").forEach((element) => {
+        gsap.fromTo(
+          element,
+          { autoAlpha: 0, y: 18, filter: "blur(5px)" },
+          {
+            autoAlpha: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: 0.62,
+            ease: "power3.out",
+            scrollTrigger: { trigger: element, start: "top 91%", once: true },
+          }
+        );
+      });
+    }, root);
+    return () => context.revert();
+  }, [initialMenu, searchQuery]);
 
   const brandStyle = useMemo<CSSProperties>(
     () => ({
@@ -183,8 +220,13 @@ export function CustomerApp({
     }
   }
 
-  function handleEndSession() {
-    // Limpa a sessão da mesa — próximo cliente começa do zero.
+  async function handleEndSession() {
+    // Revoga o acesso do tablet antes de mostrar novamente a tela de entrada.
+    await fetch("/api/table-auth", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tableId: table.id }),
+    }).catch(() => undefined);
     clearTableSession(restaurant.id, table.id);
     clearContext(contextKey);
     setSession(null);
@@ -196,6 +238,14 @@ export function CustomerApp({
 
 
   // Gate de sessão — exibido enquanto nenhum cliente estiver identificado nesta mesa
+  if (!sessionReady) {
+    return (
+      <main className="flex min-h-[100svh] items-center justify-center bg-stone" aria-label="Preparando o cardápio">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand/25 border-t-brand" />
+      </main>
+    );
+  }
+
   if (!session) {
     return (
       <CustomerGate
@@ -213,7 +263,6 @@ export function CustomerApp({
       <Header
         restaurant={restaurant}
         table={table}
-        session={session}
         waiterCallPending={waiterPending}
         billRequestPending={billPending}
         onCallWaiter={() => setWaiterDialogOpen(true)}
@@ -241,7 +290,7 @@ export function CustomerApp({
             limite, deixando nome à esquerda e preço a meio metro de distância.
             Duas colunas a partir de lg mantêm a densidade legível e aproveitam
             a largura sem virar "desktop encolhido" (§36). */}
-        <div className="mx-auto max-w-3xl space-y-9 px-5 pb-4 sm:px-6 lg:max-w-6xl">
+        <div ref={menuRoot} className="mx-auto max-w-3xl space-y-9 px-5 pb-4 sm:px-6 lg:max-w-6xl">
           {filteredMenu.length === 0 && (
             <p className="py-16 text-center text-sm text-ink-soft">
               {t("menu.noResults", { query: searchQuery })}
@@ -263,7 +312,7 @@ export function CustomerApp({
               </div>
               <div className="divide-y divide-line/70 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0">
                 {category.items.map((item) => (
-                  <div key={item.id} className="lg:border-b lg:border-line/70">
+                  <div key={item.id} className="menu-reveal lg:border-b lg:border-line/70">
                     <MenuItemCard item={item} onSelect={setSelectedItem} />
                   </div>
                 ))}

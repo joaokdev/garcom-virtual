@@ -21,8 +21,8 @@ export function ImageDropzone({
     setError(null);
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Selecione um arquivo de imagem.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setError("Use uma imagem PNG, JPG ou WebP.");
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
@@ -75,12 +75,12 @@ export function ImageDropzone({
       >
         <ImagePlus className="h-6 w-6 text-ink-faint" strokeWidth={1.5} />
         <p className="text-sm font-medium text-ink-soft">Arraste uma imagem ou toque para escolher</p>
-        <p className="text-xs text-ink-faint">PNG ou JPG · até 4MB</p>
+      <p className="text-xs text-ink-faint">PNG, JPG ou WebP · até 4MB</p>
       </button>
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+      accept="image/png,image/jpeg,image/webp"
         className="hidden"
         onChange={(e) => handleFile(e.target.files?.[0])}
       />

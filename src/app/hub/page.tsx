@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Signature } from "@/components/brand/Signature";
 import { RESTAURANT_ICONS } from "@/components/brand/restaurant-icons";
 import { cn } from "@/lib/utils";
+import { ImageDropzone } from "@/components/admin/ImageDropzone";
 
 const ICON_OPTIONS = [
   { key: "flame", label: "Chama" },
@@ -44,14 +45,26 @@ export default function HubPage() {
   const [primaryColor, setPrimaryColor] = useState("#E05C2A");
   const [accentColor, setAccentColor] = useState("#1A4D3A");
   const [logoIcon, setLogoIcon] = useState<IconKey | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
+  const [heroAnnouncement, setHeroAnnouncement] = useState("");
+  const [tables, setTables] = useState(() => Array.from({ length: 4 }, (_, index) => ({
+    label: `Mesa ${index + 1}`,
+    capacity: 4,
+    login: `mesa${index + 1}`,
+    password: "",
+  })));
   const [serviceFeePct, setServiceFeePct] = useState("10");
   const [kitchenPin, setKitchenPin] = useState("");
   const [financialPin, setFinancialPin] = useState("");
   const [adminPin, setAdminPin] = useState("");
+  const [managerName, setManagerName] = useState("");
+  const [managerUsername, setManagerUsername] = useState("");
+  const [managerPassword, setManagerPassword] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ slug: string } | null>(null);
+  const [created, setCreated] = useState<{ slug: string; firstTableToken: string } | null>(null);
 
   function handleNameChange(value: string) {
     setName(value);
@@ -73,18 +86,25 @@ export default function HubPage() {
           primaryColor,
           accentColor,
           logoIcon,
+          logoUrl,
+          heroImageUrl,
+          heroAnnouncement,
           serviceFeePct: parseFloat(serviceFeePct) || 0,
           kitchenPin,
           financialPin,
           adminPin,
+          tables,
+          managerName,
+          managerUsername,
+          managerPassword,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Erro ao criar restaurante.");
+        setError(data.message ?? data.error ?? "Erro ao criar restaurante.");
         return;
       }
-      setCreated({ slug: data.slug });
+      setCreated({ slug: data.slug, firstTableToken: data.firstTableToken });
     } finally {
       setSaving(false);
     }
@@ -104,13 +124,16 @@ export default function HubPage() {
           <div>
             <h1 className="font-display text-2xl font-bold text-ink">Restaurante criado!</h1>
             <p className="mt-1.5 text-sm text-ink-soft">
-              O restaurante <strong>{name}</strong> está pronto com 4 mesas padrão e todos os painéis configurados.
+              O restaurante <strong>{name}</strong> está pronto com {tables.length} mesas configuradas e acessos individuais.
             </p>
+              <p className="mt-3 rounded-xl bg-paper px-3.5 py-2.5 text-xs text-ink-soft">
+                Acesso administrativo: <strong className="text-ink">{managerUsername}</strong>. Use a senha definida para entrar no painel.
+              </p>
           </div>
 
           <div className="overflow-hidden rounded-[var(--radius-lg)] bg-paper shadow-[var(--shadow-card)] text-left">
             {[
-              { label: "Cardápio (clientes)", href: `/m/${created.slug}/` },
+              { label: "Cardápio da primeira mesa", href: `/m/${created.slug}/${created.firstTableToken}` },
               { label: "Gestão de Produtos", href: `/admin/${created.slug}` },
               { label: "Cozinha", href: `/cozinha/${created.slug}` },
               { label: "Garçom", href: `/garcom/${created.slug}` },
@@ -194,6 +217,9 @@ export default function HubPage() {
 
           {/* Visual */}
           <Section title="Identidade Visual">
+            <Field label="Logo do restaurante">
+              <ImageDropzone value={logoUrl} onChange={setLogoUrl} />
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Cor principal">
                 <div className="flex items-center gap-2">
@@ -247,6 +273,44 @@ export default function HubPage() {
             </Field>
           </Section>
 
+          <Section title="Destaque no tablet">
+            <Field label="Imagem da campanha">
+              <ImageDropzone value={heroImageUrl} onChange={setHeroImageUrl} />
+            </Field>
+            <Field label="Texto de destaque (opcional)">
+              <input value={heroAnnouncement} onChange={(event) => setHeroAnnouncement(event.target.value)} maxLength={180} placeholder="Ex.: Menu especial de outono" className={input()} />
+            </Field>
+            <p className="text-xs leading-relaxed text-ink-faint">A imagem aparece na abertura do cardápio de cada mesa e pode ser trocada depois no painel do restaurante.</p>
+          </Section>
+
+          <Section title="Mesas e acessos">
+            <p className="-mt-1 text-xs leading-relaxed text-ink-faint">Cada mesa terá um usuário e uma senha próprios para liberar o cardápio no tablet.</p>
+            <div className="space-y-4">
+              {tables.map((table, index) => (
+                <div key={index} className="grid grid-cols-2 gap-2.5 rounded-2xl border border-line bg-stone/70 p-3">
+                  <input aria-label={`Nome da mesa ${index + 1}`} value={table.label} onChange={(event) => setTables((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, label: event.target.value } : row))} placeholder="Mesa 1" className={input()} />
+                  <input aria-label={`Lugares da mesa ${index + 1}`} type="number" min={1} max={50} value={table.capacity} onChange={(event) => setTables((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, capacity: Number(event.target.value) } : row))} className={cn(input(), "font-mono")} />
+                  <input aria-label={`Usuário da mesa ${index + 1}`} value={table.login} onChange={(event) => setTables((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, login: event.target.value } : row))} autoCapitalize="none" placeholder="Usuário" className={input()} />
+                  <input aria-label={`Senha da mesa ${index + 1}`} type="password" value={table.password} onChange={(event) => setTables((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, password: event.target.value } : row))} autoComplete="new-password" placeholder="Senha (8+ caracteres)" className={input()} />
+                </div>
+              ))}
+            </div>
+            <Button variant="secondary" size="md" onClick={() => setTables((prev) => [...prev, { label: `Mesa ${prev.length + 1}`, capacity: 4, login: `mesa${prev.length + 1}`, password: "" }])}>Adicionar mesa</Button>
+          </Section>
+
+          <Section title="Administrador do restaurante">
+            <p className="-mt-1 text-xs leading-relaxed text-ink-faint">Esse usuário acessa o painel para administrar mesas, credenciais, logo e campanhas depois da criação.</p>
+            <Field label="Nome do responsável">
+              <input value={managerName} onChange={(event) => setManagerName(event.target.value)} autoComplete="name" placeholder="Nome do gerente" className={input()} />
+            </Field>
+            <Field label="Usuário de acesso">
+              <input value={managerUsername} onChange={(event) => setManagerUsername(event.target.value)} autoCapitalize="none" autoComplete="username" placeholder="ex.: gerente.restaurante" className={input()} />
+            </Field>
+            <Field label="Senha de acesso (mínimo 10 caracteres)">
+              <input type="password" value={managerPassword} onChange={(event) => setManagerPassword(event.target.value)} autoComplete="new-password" minLength={10} className={input()} />
+            </Field>
+          </Section>
+
           {/* Configurações */}
           <Section title="Configurações">
             <Field label="Taxa de serviço (%)">
@@ -275,7 +339,7 @@ export default function HubPage() {
             size="lg"
             fullWidth
             loading={saving}
-            disabled={!name.trim() || !slug.trim() || masterPin.length < 16 || kitchenPin.length !== 6 || financialPin.length !== 6 || adminPin.length !== 6}
+            disabled={!name.trim() || !slug.trim() || masterPin.length < 16 || kitchenPin.length !== 6 || financialPin.length !== 6 || adminPin.length !== 6 || tables.some((table) => !table.label.trim() || table.login.trim().length < 3 || table.password.length < 8) || managerName.trim().length < 2 || managerUsername.trim().length < 3 || managerPassword.length < 10}
             onClick={handleSubmit}
           >
             Criar restaurante

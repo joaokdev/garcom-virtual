@@ -171,10 +171,11 @@ async function insertRecommendation(itemId, recommendedItemId) {
 
 async function insertTable(restaurantId, label, capacity) {
   const tableId = id("table");
+  const login = label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   await run(
-    `INSERT INTO restaurant_tables (id, restaurant_id, label, qr_token, capacity, is_active, created_at)
-     VALUES (?, ?, ?, ?, ?, true, ?)`
-  , tableId, restaurantId, label, randomUUID(), capacity, now());
+    `INSERT INTO restaurant_tables (id, restaurant_id, label, qr_token, table_login, table_password_hash, capacity, is_active, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, true, ?)`
+  , tableId, restaurantId, label, randomUUID(), login, hashPassword("mesa1234"), capacity, now());
   return tableId;
 }
 

@@ -30,6 +30,9 @@ export interface Restaurant {
   tagline: string | null;
   logoEmoji: string;
   logoIcon: string | null;
+  logoUrl: string | null;
+  heroImageUrl: string | null;
+  heroAnnouncement: string | null;
   primaryColor: string;
   accentColor: string;
   defaultLocale: Locale;
@@ -42,6 +45,7 @@ export interface RestaurantTableInfo {
   restaurantId: string;
   label: string;
   qrToken: string;
+  tableLogin: string | null;
   capacity: number;
   isActive: boolean;
   /** Garçom que assumiu a mesa no momento (null = mesa livre/não assumida). */

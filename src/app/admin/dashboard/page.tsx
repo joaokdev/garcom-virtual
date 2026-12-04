@@ -49,7 +49,7 @@ export default async function AdminDashboard() {
               style={{ "--brand": r.primaryColor } as React.CSSProperties}
             >
               <div className="flex items-center gap-4 border-b border-line p-4">
-                <RestaurantMark name={r.name} logoIcon={r.logoIcon} size="md" />
+                <RestaurantMark name={r.name} logoIcon={r.logoIcon} logoUrl={r.logoUrl} size="md" />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-display text-lg font-bold text-ink">{r.name}</h2>
                   {r.tagline && <p className="text-sm text-ink-soft">{r.tagline}</p>}

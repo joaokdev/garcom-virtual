@@ -4,6 +4,7 @@ import { getMenuForRestaurant } from "@/lib/db/repositories/menu";
 import { CustomerApp } from "@/components/CustomerApp";
 import { InvalidTableScreen } from "@/components/layout/InvalidTableScreen";
 import { translate } from "@/lib/i18n";
+import { hasValidTableAuth } from "@/lib/table-auth";
 
 interface PageProps {
   params: Promise<{ slug: string; tableToken: string }>;
@@ -32,5 +33,5 @@ export default async function TableMenuPage({ params }: PageProps) {
 
   const menu = await getMenuForRestaurant(restaurant.id);
 
-  return <CustomerApp restaurant={restaurant} table={table} initialMenu={menu} />;
+  return <CustomerApp restaurant={restaurant} table={table} initialMenu={menu} hasTableAccess={await hasValidTableAuth(restaurant.id, table.id)} />;
 }

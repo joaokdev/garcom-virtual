@@ -5,12 +5,11 @@ import { motion } from "framer-motion";
 import { IconButton } from "@/components/ui/IconButton";
 import { RestaurantMark } from "@/components/brand/RestaurantMark";
 import { useTranslation } from "@/lib/i18n/useTranslation";
-import type { Restaurant, RestaurantTableInfo, TableSession } from "@/types";
+import type { Restaurant, RestaurantTableInfo } from "@/types";
 
 export function Header({
   restaurant,
   table,
-  session,
   waiterCallPending,
   billRequestPending,
   onCallWaiter,
@@ -20,7 +19,6 @@ export function Header({
 }: {
   restaurant: Restaurant;
   table: RestaurantTableInfo;
-  session: TableSession | null;
   waiterCallPending: boolean;
   billRequestPending: boolean;
   onCallWaiter: () => void;
@@ -42,6 +40,7 @@ export function Header({
           <RestaurantMark
             name={restaurant.name}
             logoIcon={restaurant.logoIcon}
+            logoUrl={restaurant.logoUrl}
             size="sm"
             className="shadow-[var(--shadow-card)]"
           />
@@ -53,14 +52,6 @@ export function Header({
               <p className="text-[12px] font-semibold uppercase tracking-wider text-brand">
                 {table.label}
               </p>
-              {session && (
-                <>
-                  <span className="text-[10px] text-ink-faint">·</span>
-                  <p className="truncate text-[12px] font-medium text-ink-soft max-w-[100px]">
-                    {session.customerName.split(" ")[0]}
-                  </p>
-                </>
-              )}
             </div>
           </div>
         </div>
