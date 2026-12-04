@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { createRestaurant } from "@/lib/db/repositories/admin";
 import { handleApiError, getClientIp } from "@/lib/api-handler";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { operationalPinSchema } from "@/lib/validation";
 import { listTablesForRestaurant } from "@/lib/db/repositories/restaurants";
+import { getCurrentUser } from "@/lib/user-auth";
 
 const createRestaurantSchema = z.object({
-  masterPin: z.string().min(16).max(256),
   name: z.string().min(2).max(80),
   slug: z
     .string()
@@ -48,26 +47,13 @@ const createRestaurantSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    // Sem isso, o PIN master podia ser tentado sem limite (força bruta) —
-    // esta rota cria restaurantes de verdade na plataforma inteira.
-    await enforceRateLimit(`hub-master-pin:${getClientIp(request)}`, 5, 300); // 5 tentativas / 5min
+    const user = await getCurrentUser();
+    if (!user || user.role !== "superadmin") {
+      return NextResponse.json({ error: "Apenas o administrador da plataforma pode criar restaurantes." }, { status: 403 });
+    }
+    await enforceRateLimit(`hub-create:${user.id}:${getClientIp(request)}`, 10, 300);
 
     const body = createRestaurantSchema.parse(await request.json());
-
-    // Fail closed: se a env var não estiver configurada, nunca cai num PIN
-    // padrão conhecido publicamente no código-fonte — recusa a requisição.
-    const masterPin = process.env.HUB_MASTER_PIN;
-    if (!masterPin || masterPin.length < 16) {
-      return NextResponse.json(
-        { error: "HUB_MASTER_PIN ausente ou inválido no servidor (mínimo 16 caracteres)." },
-        { status: 503 }
-      );
-    }
-    const submitted = Buffer.from(body.masterPin, "utf8");
-    const expected = Buffer.from(masterPin, "utf8");
-    if (submitted.length !== expected.length || !timingSafeEqual(submitted, expected)) {
-      return NextResponse.json({ error: "PIN master incorreto." }, { status: 401 });
-    }
 
     const restaurantId = await createRestaurant({
       name: body.name,

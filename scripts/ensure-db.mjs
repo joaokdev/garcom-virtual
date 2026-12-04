@@ -16,11 +16,6 @@ if (!connectionString) {
   process.exit(1);
 }
 
-if (process.env.NODE_ENV === "production" && (process.env.HUB_MASTER_PIN ?? "").length < 16) {
-  console.error("[ensure-db] HUB_MASTER_PIN deve estar configurado com pelo menos 16 caracteres em produção.");
-  process.exit(1);
-}
-
 const isLocal = /localhost|127\.0\.0\.1/.test(connectionString);
 const ssl =
   process.env.DATABASE_SSL === "true"

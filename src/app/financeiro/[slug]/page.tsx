@@ -5,6 +5,7 @@ import { getRestaurantBySlug } from "@/lib/db/repositories/restaurants";
 import { validateSession } from "@/lib/db/repositories/auth";
 import { PinLogin } from "@/components/kitchen/PinLogin";
 import { FinancialApp } from "@/components/financial/FinancialApp";
+import { canManageRestaurant, getCurrentUser } from "@/lib/user-auth";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -23,7 +24,8 @@ export default async function FinancialPage({ params }: PageProps) {
 
   const cookieStore = await cookies();
   const session = cookieStore.get(`comanda-financial-${restaurant.id}`);
-  const authenticated = session?.value ? await validateSession(session.value, restaurant.id, "financial") : false;
+  const authenticated = canManageRestaurant(await getCurrentUser(), restaurant.id) ||
+    (session?.value ? await validateSession(session.value, restaurant.id, "financial") : false);
 
   if (!authenticated) {
     return <PinLogin slug={slug} type="financial" restaurantName={restaurant.name} />;

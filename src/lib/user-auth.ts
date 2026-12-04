@@ -134,3 +134,8 @@ export async function getWaiterAppUser(restaurantId: string): Promise<User | nul
   }
   return null;
 }
+
+/** Permite que o dono e o superadmin usem todos os módulos do restaurante. */
+export function canManageRestaurant(user: User | null, restaurantId: string): boolean {
+  return Boolean(user && (user.role === "superadmin" || (user.role === "manager" && user.restaurantId === restaurantId)));
+}

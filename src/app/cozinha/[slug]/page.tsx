@@ -5,6 +5,7 @@ import { getRestaurantBySlug } from "@/lib/db/repositories/restaurants";
 import { validateSession } from "@/lib/db/repositories/auth";
 import { PinLogin } from "@/components/kitchen/PinLogin";
 import { KitchenApp } from "./KitchenApp";
+import { canManageRestaurant, getCurrentUser } from "@/lib/user-auth";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -23,7 +24,8 @@ export default async function KitchenPage({ params }: PageProps) {
 
   const cookieStore = await cookies();
   const session = cookieStore.get(`comanda-kitchen-${restaurant.id}`);
-  const authenticated = session?.value ? await validateSession(session.value, restaurant.id, "kitchen") : false;
+  const authenticated = canManageRestaurant(await getCurrentUser(), restaurant.id) ||
+    (session?.value ? await validateSession(session.value, restaurant.id, "kitchen") : false);
 
   if (!authenticated) {
     return <PinLogin slug={slug} type="kitchen" restaurantName={restaurant.name} />;
